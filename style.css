@@ -620,3 +620,8 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   .img-thumb { background: #f7f7f5; }
   .mark-text { color: #111; }
 }
+
+/* Casework 下一步卡：滿版編輯器裡浮在左下角，輸出 PDF 後出現，可關閉 */
+.casework-next-slot { position: fixed; left: 16px; bottom: 16px; z-index: 40; width: min(380px, calc(100vw - 32px)); }
+.casework-next-slot .dtc-next { margin: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+@media print { .casework-next-slot { display: none; } }
