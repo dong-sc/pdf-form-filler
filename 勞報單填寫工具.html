@@ -648,6 +648,11 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   .mark-text { color: #111; }
 }
 
+/* Casework 下一步卡：滿版編輯器裡浮在左下角，輸出 PDF 後出現，可關閉 */
+.casework-next-slot { position: fixed; left: 16px; bottom: 16px; z-index: 40; width: min(380px, calc(100vw - 32px)); }
+.casework-next-slot .dtc-next { margin: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+@media print { .casework-next-slot { display: none; } }
+
 </style>
 </head>
 <body>
@@ -778,6 +783,7 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   <button class="fb-btn fb-del" data-act="delete" title="刪除">刪除</button>
 </div>
 
+<div class="casework-next-slot" data-casework-next></div>
 <div class="toast" id="toast" hidden></div>
 
 <script>/**
@@ -1783,6 +1789,7 @@ async function exportPdf() {
       `${snapshot.fileName || '勞報單'}-已填.pdf`,
     );
     toast('已輸出，檢查一下有沒有跑位');
+    window.DongCasework?.showNext();
   } catch (err) {
     console.error(err);
     alert(`輸出失敗：${err.message}`);

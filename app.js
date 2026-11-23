@@ -932,6 +932,7 @@ async function exportPdf() {
       `${snapshot.fileName || '勞報單'}-已填.pdf`,
     );
     toast('已輸出，檢查一下有沒有跑位');
+    window.DongCasework?.showNext();
   } catch (err) {
     console.error(err);
     alert(`輸出失敗：${err.message}`);

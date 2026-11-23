@@ -124,6 +124,10 @@ footer{
 footer a{color:var(--accent); text-decoration:none;}
 footer .visits{color:var(--accent);}
 footer .visits[hidden]{display:none;}
+/* Casework 下一步卡：滿版編輯器裡浮在左下角，輸出 PDF 後出現，可關閉 */
+.casework-next-slot { position: fixed; left: 16px; bottom: 16px; z-index: 40; width: min(380px, calc(100vw - 32px)); }
+.casework-next-slot .dtc-next { margin: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+@media print { .casework-next-slot { display: none; } }
 </style>
 <meta name="description" content="開啟收到的勞務報酬單或 PDF，在指定位置填字、放入簽名與圖片，再輸出新的 PDF。保留原表單內容，適合重複填寫不同格式的勞報單。">
 <meta name="robots" content="index, follow">
@@ -144,6 +148,7 @@ footer .visits[hidden]{display:none;}
 <style>
 .tool-guide{flex:none;margin:0;padding:8px 18px;max-height:40vh;overflow:auto;font-size:13px;line-height:1.7;border-top:1px solid #8885}.tool-guide>summary{cursor:pointer}.tool-guide-content{max-width:960px;margin:0 auto;padding:24px 20px;font-size:14px;line-height:1.8;text-align:left}.tool-guide-content h2{font-size:18px;margin:18px 0 8px}.tool-guide-content p{margin:8px 0}.tool-guide-content ol{padding-left:24px}.tool-guide-content details{margin:8px 0}.tool-guide-content summary{cursor:pointer}.tool-guide-content a{color:inherit;text-decoration:underline}@media print{.tool-guide,.tool-guide-content{display:none!important}}
 </style>
+<script src="https://tools.donglinphoto.com/casework/series.js" data-tool="fill" async></script>
 </head>
 <body>
 
@@ -203,6 +208,7 @@ footer .visits[hidden]{display:none;}
   <button class="del" id="delBtn">刪除</button>
 </div>
 
+<div class="casework-next-slot" data-casework-next></div>
 <div class="toast" id="toast" hidden></div>
 
 <details class="tool-guide"><summary>勞報單與 PDF 填寫工具：用途與使用方法</summary><section class="tool-guide-content" aria-label="勞報單與 PDF 填寫工具使用說明"><h2>勞報單與 PDF 填寫工具可以做什麼？</h2><p>在收到的 PDF 上填入資料、簽名與圖片，輸出新檔案，適合廠商提供的不同格式勞務報酬單。</p><h2>三步使用方法</h2><ol><li>開啟要填寫的原始 PDF。</li><li>點選位置輸入文字，依需要加入簽名或圖片並調整位置。</li><li>檢查每一頁的內容，再輸出新的 PDF。</li></ol><h2>常見問題</h2><details><summary>可以修改 PDF 原本的文字嗎？</summary><p>工具是在原表單上加入文字與圖片，不會改寫 PDF 原本已印好的文字。</p></details><details><summary>簽名等同電子簽署服務嗎？</summary><p>這裡是將簽名圖片放入 PDF，沒有身分驗證、簽署流程或數位憑證。</p></details><details><summary>手機會保留填寫內容嗎？</summary><p>手機版內容只留在目前頁面，關閉前請先輸出 PDF；桌面版另有常用資料與圖片保存功能。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的照片排版、報價與文件工具</a></p></section></details>
@@ -802,6 +808,7 @@ window.__PDFJS_WORKER_SRC = '../lib/pdf.worker.js';
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
     toast('已輸出，檢查一下有沒有跑位');
+    if (window.DongCasework) window.DongCasework.showNext();
   }
 
   /* ---------- 起始 ---------- */
