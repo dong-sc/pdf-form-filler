@@ -20,48 +20,73 @@
 <meta name="twitter:image" content="https://simple-pdf.donglinphoto.com/identity/thumbnail.png">
 <link rel="canonical" href="https://simple-pdf.donglinphoto.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "勞報單與 PDF 填寫工具", "url": "https://simple-pdf.donglinphoto.com/", "description": "開啟收到的勞務報酬單或 PDF，在指定位置填字、放入簽名與圖片，再輸出新的 PDF。保留原表單內容，適合重複填寫不同格式的勞報單。", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "zh-Hant-TW"}</script>
-<style>
-.tool-guide{flex:none;margin:0;padding:8px 18px;max-height:40vh;overflow:auto;font-size:13px;line-height:1.7;border-top:1px solid #8885}.tool-guide>summary{cursor:pointer}.tool-guide-content{max-width:960px;margin:0 auto;padding:24px 20px;font-size:14px;line-height:1.8;text-align:left}.tool-guide-content h2{font-size:18px;margin:18px 0 8px}.tool-guide-content p{margin:8px 0}.tool-guide-content ol{padding-left:24px}.tool-guide-content details{margin:8px 0}.tool-guide-content summary{cursor:pointer}.tool-guide-content a{color:inherit;text-decoration:underline}@media print{.tool-guide,.tool-guide-content{display:none!important}}
-</style>
 <link data-tool-icon rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3R5bGU9ImNvbG9yOiM2MjZCOTEiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRG9uZyBUb29scyBGaWxsIj48ZyBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yOSA5SDEydjQ2aDM0VjQwTTI0IDQxbDMtMTIgMjAtMjAgOCA4LTIwIDIwLTExIDRaTTQyIDE0bDggOCIvPjwvZz48L3N2Zz4K">
 <style>
+/* ============================================================
+   Casework 設計 token（docs/casework-design.md §1）
+   每個工具只改 --tool 與 --tool-soft 兩行。
+   ============================================================ */
+
 :root {
-  --bg: #f4f4f2;
+  color-scheme: light;
+  /* 每個工具只改這兩行 */
+  --tool: #626b91;
+  --tool-soft: #eceef5;
+
+  --ink: #22241f;
+  --muted: #6a6c63;
+  --faint: #8f9186;
+  --line: #e2e2da;
+  --line-strong: #c9cabf;
+  --paper: #f6f6f1;
   --surface: #ffffff;
-  --ink: #1c1c1a;
-  --ink-soft: #6b6b66;
-  --ink-faint: #9a9a94;
-  --line: #e2e2dd;
-  --accent: #1f5f4f;
-  --accent-soft: #e8f1ee;
-  --danger: #a33a2c;
-  --sel: #2f7de1;
-  --radius: 8px;
-  --sidebar-w: 330px;
-  --topbar-h: 56px;
+  --soft: #f0f0e8;
+  --primary: #23261f;
+  --primary-hover: #10120e;
+  --focus: #9a9c8a;
+  --warn-bg: #f7f2e2;
+  --warn-line: #e2d6ad;
+  --warn-ink: #7a6436;
+  --bad: #93483b;
+  --ok: #56703f;
+
+  --radius: 7px;
+  --radius-panel: 10px;
+  --max: 1240px;
+  --gutter: 26px;
+
+  font-family:
+    -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC",
+    "Microsoft JhengHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--paper);
+
+  /* 這個工具原本的變數，對到系列 token */
+  --bg: var(--paper);
+  --ink-soft: var(--muted);
+  --ink-faint: var(--faint);
+  --accent: var(--primary);
+  --accent-soft: var(--soft);
+  --danger: var(--bad);
+  --sel: #2f7de1;          /* PDF 上選取框，只用在畫布 */
+  --sidebar-w: 320px;
+}
+
+@media (max-width: 760px) {
+  :root { --gutter: 16px; }
 }
 
 * { box-sizing: border-box; }
 
-html, body {
-  margin: 0;
-  height: 100%;
-  overflow: hidden;
-}
+html, body { margin: 0; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue",
-               "PingFang TC", "Noto Sans TC", sans-serif;
-  background: var(--bg);
+  font: inherit;
+  background: var(--paper);
   color: var(--ink);
-  font-size: 14px;
-  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-
-  /* 直向排列：品牌條、工具列、主體、頁尾。
-     主體用 flex:1 撐開，就不必為了上下多幾條而回頭改高度計算。 */
-  display: flex;
-  flex-direction: column;
 }
 
 /* 只給螢幕閱讀器看的說明文字 */
@@ -77,13 +102,38 @@ body {
   border: 0;
 }
 
-h2, h3 { margin: 0; font-weight: 600; }
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -60px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+.skip-link:focus { top: 8px; }
 
-/* ---------- Dong Tools 品牌條 ---------- */
+h1, h2, h3 { margin: 0; font-weight: 600; }
 
-/* 這條在淺色與深色模式都維持深色，跨工具才是同一條 */
+a { color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.cw-wrap {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+/* ---------- Dong Tools 品牌列（內容不變，內層寬度跟版心一致）---------- */
+
 .dong-tools-bar {
-  flex: none;
   background: #111111;
   color: #ffffff;
   border-bottom: 1px solid #282828;
@@ -95,9 +145,9 @@ h2, h3 { margin: 0; font-weight: 600; }
   justify-content: space-between;
   gap: 20px;
   min-height: 44px;
-  max-width: 1440px;
+  max-width: var(--max);
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 var(--gutter);
 }
 
 .dong-tools-brand,
@@ -116,8 +166,8 @@ h2, h3 { margin: 0; font-weight: 600; }
   letter-spacing: -0.01em;
 }
 
-.dong-tools-brand img{width:32px;height:32px;flex-shrink:0;}
-.dong-tools-family{color:#b7bbb7;font-size:.7rem;font-weight:500;}
+.dong-tools-brand img { width: 32px; height: 32px; flex-shrink: 0; }
+.dong-tools-family { color: #b7bbb7; font-size: .7rem; font-weight: 500; }
 
 .dong-tools-right {
   display: flex;
@@ -146,107 +196,207 @@ h2, h3 { margin: 0; font-weight: 600; }
   outline-offset: 4px;
 }
 
-/* ---------- 頂列 ---------- */
+/* 系列列（series.js 產生）的內層寬度跟版心一致 */
+.dtc-bar .dtc-inner {
+  max-width: var(--max);
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
 
-.topbar {
-  flex: none;
-  height: var(--topbar-h);
+/* ---------- Hero ---------- */
+
+.cw-hero { padding: 32px 0 20px; }
+
+.cw-tool {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tool);
+}
+.cw-tool img { width: 28px; height: 28px; flex: none; }
+
+.cw-hero h1 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1.3;
+}
+
+.cw-lead {
+  margin: 8px 0 0;
+  max-width: 640px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.cw-flow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+.cw-flow b {
+  margin-right: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tool);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 隱私提醒（§4）---------- */
+
+.cw-privacy {
+  margin: 0 0 20px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line-strong);
+  font-size: 13px;
+  color: var(--muted);
+}
+.cw-privacy p { margin: 0; }
+.cw-privacy b { color: var(--ink); font-weight: 600; }
+.cw-privacy details { margin-top: 4px; }
+.cw-privacy summary { cursor: pointer; width: fit-content; }
+.cw-privacy ul { margin: 6px 0 0; padding-left: 18px; }
+.cw-privacy li { margin: 2px 0; }
+
+/* ---------- Panel ---------- */
+
+.cw-toolbar,
+.workspace {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+}
+
+/* ---------- 工具列 ---------- */
+
+.cw-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--line);
-  position: relative;
-  z-index: 30;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 20px;
+  margin-bottom: 12px;
 }
 
-.brand {
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.topbar-actions {
+.cw-toolbar-group {
   display: flex;
-  gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-/* ---------- 按鈕 ---------- */
+/* ---------- 按鈕（§3：預設、primary、quiet、danger，另有 small）---------- */
 
 .btn {
-  font: inherit;
-  font-size: 13px;
-  padding: 7px 14px;
-  border-radius: var(--radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 14px;
   border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
-  transition: background 0.12s, border-color 0.12s, opacity 0.12s;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
 }
+.btn:hover:not(:disabled) { background: var(--soft); }
+.btn:disabled { opacity: .45; cursor: default; }
 
-.btn:hover:not(:disabled) { background: #f0f0ec; }
-
-.btn:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+.btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
   color: #fff;
 }
+.btn.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
 
-.btn-primary:hover:not(:disabled) { background: #19503f; }
+.btn.quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.btn.quiet:hover:not(:disabled) { background: var(--soft); color: var(--ink); }
+.btn.danger { color: var(--bad); }
+.btn.quiet.danger:hover:not(:disabled) { color: var(--bad); }
 
-.btn-small { padding: 5px 10px; font-size: 12px; }
-.btn-block { width: 100%; }
+.btn.small { min-height: 34px; padding: 6px 10px; font-size: 12px; }
 
-label.btn { display: inline-block; }
-label.btn:has(input:disabled) { opacity: 0.4; }
+/* 檔案選擇：input 不用 hidden，鍵盤才 Tab 得到 */
+.file-btn { position: relative; }
+.file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.file-btn:has(.file-input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+label.btn:has(input:disabled) { opacity: .45; }
 
 .link-btn {
   font: inherit;
   font-size: 12px;
+  font-weight: 600;
   background: none;
   border: none;
-  color: var(--accent);
+  border-radius: 4px;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-strong);
   cursor: pointer;
   padding: 2px 0;
 }
+.link-btn:hover { text-decoration-color: currentColor; }
 
-.link-btn:hover { text-decoration: underline; }
+/* ---------- 工作區（左側欄＋PDF 畫布）---------- */
 
-/* ---------- 版面 ---------- */
-
-.layout {
+.workspace {
   display: flex;
-  flex: 1;
-  min-height: 0;   /* 沒有這行，內部的捲動區會把版面撐破 */
+  height: calc(100vh - 140px);
+  min-height: 560px;
+  overflow: hidden;
 }
+.workspace:focus { outline: none; }
 
 .sidebar {
   width: var(--sidebar-w);
   flex: 0 0 var(--sidebar-w);
-  background: var(--surface);
   border-right: 1px solid var(--line);
   overflow-y: auto;
-  padding: 4px 0 40px;
+  padding-bottom: 24px;
 }
 
-.panel {
-  padding: 16px;
+.side-section {
+  padding: 16px 18px;
   border-bottom: 1px solid var(--line);
 }
+.side-section:last-child { border-bottom: none; }
+.side-muted { background: var(--paper); }
 
-.panel:last-child { border-bottom: none; }
-
-.panel-muted { background: #fafaf8; }
-
-.panel-head {
+.side-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -254,23 +404,20 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   margin-bottom: 4px;
 }
 
-.panel h2 { font-size: 13px; letter-spacing: 0.03em; }
+.side-section h2 { font-size: 13px; font-weight: 600; letter-spacing: .03em; }
+
+.lead {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
 
 .hint {
   margin: 4px 0 12px;
   font-size: 12px;
-  color: var(--ink-faint);
-  line-height: 1.45;
+  color: var(--muted);
+  line-height: 1.5;
 }
-
-.steps {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 12px;
-  color: var(--ink-soft);
-}
-
-.steps li { margin-bottom: 4px; }
 
 /* ---------- 欄位清單 ---------- */
 
@@ -283,44 +430,47 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   align-items: center;
 }
 
+/* 側欄空間有限，維持 34px 的緊湊尺寸；圓角、邊框、顏色與 §3 一致 */
 .field-row input {
-  font: inherit;
-  font-size: 12px;
+  height: 34px;
+  min-width: 0;
   padding: 6px 8px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   background: var(--surface);
   color: var(--ink);
-  min-width: 0;
+  font: inherit;
+  font-size: 13px;
 }
-
-.field-row input:focus {
-  outline: 2px solid var(--accent-soft);
-  border-color: var(--accent);
+.field-row input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
 }
-
-.field-row .f-label {
-  background: #fafaf8;
-  color: var(--ink-soft);
-}
+.field-row .f-label { color: var(--muted); }
 
 .field-actions { display: flex; gap: 2px; }
 
 .icon-btn {
-  font: inherit;
-  font-size: 11px;
+  min-height: 34px;
+  padding: 6px 8px;
   border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--surface);
-  border-radius: 6px;
-  padding: 5px 7px;
-  cursor: pointer;
-  color: var(--ink-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
   white-space: nowrap;
+  cursor: pointer;
 }
-
-.icon-btn:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-.icon-btn.is-armed { background: var(--accent); border-color: var(--accent); color: #fff; }
-.icon-btn-del:hover { background: #fbeae7; border-color: var(--danger); color: var(--danger); }
+.icon-btn:hover { background: var(--soft); }
+.icon-btn.is-armed { background: var(--primary); border-color: var(--primary); color: #fff; }
+.icon-btn-del {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-btn-del:hover { background: var(--soft); color: var(--bad); }
 
 /* ---------- 圖片清單 ---------- */
 
@@ -331,15 +481,14 @@ label.btn:has(input:disabled) { opacity: 0.4; }
 }
 
 .img-card {
+  display: flex;
+  flex-direction: column;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   overflow: hidden;
-  background: #fafaf8;
-  display: flex;
-  flex-direction: column;
+  background: var(--surface);
 }
-
-.img-card.is-armed { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+.img-card.is-armed { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
 
 .img-thumb {
   height: 64px;
@@ -352,39 +501,21 @@ label.btn:has(input:disabled) { opacity: 0.4; }
     linear-gradient(45deg, #eee 25%, transparent 25%, transparent 75%, #eee 75%) 6px 6px / 12px 12px,
     #fff;
 }
-
 .img-thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
 .img-card-name {
-  font-size: 11px;
   padding: 4px 6px 0;
-  color: var(--ink-soft);
+  font-size: 11px;
+  color: var(--muted);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.img-card-actions {
-  display: flex;
-  gap: 4px;
-  padding: 4px 6px 6px;
-}
-
+.img-card-actions { display: flex; gap: 4px; padding: 4px 6px 6px; }
 .img-card-actions .icon-btn { flex: 1; text-align: center; padding: 4px; }
-
-/* ---------- 開場說明 ---------- */
-
-.panel-lead { background: var(--accent-soft); }
-
-.lead {
-  margin: 0;
-  font-size: 13px;
-  color: var(--ink);
-  line-height: 1.6;
-}
-
-.lead strong { color: var(--accent); }
+.img-card-actions .icon-btn-del { flex: 0 0 34px; }
 
 /* ---------- 符號 ---------- */
 
@@ -393,12 +524,7 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   grid-template-columns: repeat(4, 1fr);
   gap: 6px;
 }
-
-.symbol-row .btn {
-  font-size: 15px;
-  padding: 6px 0;
-  text-align: center;
-}
+.symbol-row .btn { font-size: 15px; padding: 6px 0; }
 
 /* ---------- 快捷鍵表 ---------- */
 
@@ -409,21 +535,25 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   margin: 8px 0 0;
   font-size: 12px;
 }
-
 .keys dt { color: var(--ink); white-space: nowrap; }
-.keys dd { margin: 0; color: var(--ink-faint); }
+.keys dd { margin: 0; color: var(--muted); }
 
-/* ---------- 舞台 ---------- */
+/* ---------- 畫布區 ---------- */
 
 .stage {
   flex: 1;
+  min-width: 0;
   overflow: auto;
   position: relative;
   padding: 24px;
+  background: var(--soft);
 }
-
 .stage.is-armed { cursor: crosshair; }
-.stage.is-dragover { background: var(--accent-soft); }
+.stage.is-dragover {
+  outline: 2px dashed var(--line-strong);
+  outline-offset: -10px;
+  background: var(--paper);
+}
 
 .empty-state {
   position: absolute;
@@ -433,13 +563,17 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   justify-content: center;
   pointer-events: none;
 }
-
 /* 自訂的 display 會蓋掉瀏覽器對 [hidden] 的預設，沒有這行 hidden 等於沒作用 */
 .empty-state[hidden] { display: none; }
 
-.empty-inner { text-align: center; color: var(--ink-faint); }
-.empty-icon { font-size: 40px; margin-bottom: 8px; }
-.empty-inner h3 { font-size: 15px; color: var(--ink-soft); margin-bottom: 4px; }
+.empty-inner {
+  padding: 32px 40px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-panel);
+  text-align: center;
+  color: var(--muted);
+}
+.empty-inner h3 { font-size: 15px; color: var(--ink); margin-bottom: 4px; }
 .empty-inner p { margin: 0; font-size: 13px; }
 
 .pages {
@@ -451,22 +585,13 @@ label.btn:has(input:disabled) { opacity: 0.4; }
 
 .page-wrap {
   position: relative;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.14), 0 6px 18px rgba(0,0,0,0.07);
   flex: none;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line);
 }
+.page-wrap canvas { display: block; width: 100%; height: 100%; }
 
-.page-wrap canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.overlay {
-  position: absolute;
-  inset: 0;
-}
-
+.overlay { position: absolute; inset: 0; }
 .stage.is-armed .overlay { cursor: crosshair; }
 
 /* ---------- 放上去的元素 ---------- */
@@ -477,7 +602,6 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   user-select: none;
   transform-origin: top left;
 }
-
 .mark.is-dragging { cursor: grabbing; }
 
 .mark-text {
@@ -498,10 +622,7 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   -webkit-user-select: text;
   background: rgba(47, 125, 225, 0.07);
 }
-
-.mark-text.is-editing::after {
-  border: 1px solid var(--sel) !important;
-}
+.mark-text.is-editing::after { border: 1px solid var(--sel) !important; }
 
 /* class 名稱來自 JS 的 `mark-${kind}`，kind 是 'image' */
 .mark-image img {
@@ -519,8 +640,7 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   border-radius: 3px;
   pointer-events: none;
 }
-
-.mark:hover::after { border-color: rgba(47,125,225,0.45); }
+.mark:hover::after { border-color: rgba(47, 125, 225, 0.45); }
 .mark.is-selected::after { border-color: var(--sel); border-style: solid; }
 
 /* ---------- 浮動工具列 ---------- */
@@ -531,33 +651,31 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   display: flex;
   align-items: center;
   gap: 2px;
-  background: #23231f;
-  color: #fff;
-  border-radius: 8px;
   padding: 4px;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.28);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
   font-size: 12px;
 }
-
 .floating-bar[hidden] { display: none; }
 
 .fb-group { display: flex; align-items: center; gap: 2px; }
 .fb-group[hidden] { display: none; }
 
 .fb-btn {
+  padding: 5px 9px;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  color: #fff;
   font: inherit;
   font-size: 12px;
-  background: none;
-  border: none;
-  color: #fff;
-  padding: 5px 9px;
-  border-radius: 5px;
-  cursor: pointer;
   white-space: nowrap;
+  cursor: pointer;
 }
-
-.fb-btn:hover { background: rgba(255,255,255,0.16); }
-.fb-del:hover { background: var(--danger); }
+.fb-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.fb-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.fb-del:hover { background: var(--bad); }
 
 .fb-val {
   min-width: 40px;
@@ -569,45 +687,57 @@ label.btn:has(input:disabled) { opacity: 0.4; }
 .fb-sep {
   width: 1px;
   height: 16px;
-  background: rgba(255,255,255,0.22);
   margin: 0 3px;
+  background: rgba(255, 255, 255, 0.22);
 }
 
-/* ---------- 頁尾 ---------- */
+/* ---------- 下一步卡（輸出 PDF 後由 series.js 放進來）---------- */
 
-.site-footer {
-  flex: none;
-  padding: 7px 14px calc(8px + env(safe-area-inset-bottom, 0px));
-  text-align: center;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--ink-faint);
-  background: var(--surface);
+.casework-next-slot:empty { display: none; }
+
+/* ---------- 使用說明 ---------- */
+
+.tool-guide-content {
+  max-width: 760px;
+  padding: 40px 0 16px;
+  font-size: 14px;
+  line-height: 1.8;
+}
+.tool-guide-content h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.tool-guide-content h3 { font-size: 15px; margin: 22px 0 6px; }
+.tool-guide-content p { margin: 8px 0; }
+.tool-guide-content ol { margin: 8px 0; padding-left: 22px; }
+.tool-guide-content details {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+}
+.tool-guide-content details p { margin: 6px 0 2px; color: var(--muted); }
+.tool-guide-content summary { cursor: pointer; font-weight: 600; }
+.tool-guide-content a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- 頁尾（§2.9）---------- */
+
+.cw-footer {
+  margin-top: 40px;
+  padding: 24px 0 calc(28px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
 }
-
-.site-footer a {
-  color: var(--accent);
-  text-decoration: none;
+.cw-footer p { margin: 0 0 10px; }
+.cw-footer-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 10px;
 }
-
-.site-footer a:hover { text-decoration: underline; }
-
-.site-footer a:focus-visible {
-  border-radius: 3px;
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.site-footer strong { font-weight: 600; color: var(--ink-soft); }
-.site-footer .dot { margin: 0 6px; opacity: 0.5; }
-.site-footer .visits { color: var(--accent); }
-.site-footer .visits[hidden] { display: none; }
-
-/* 視窗矮的時候，頁尾那句廣告詞先讓位給工作區 */
-@media (max-height: 620px) {
-  .site-footer { display: none; }
-}
+.cw-save { color: var(--muted); }
+.cw-save:empty { display: none; }
+.cw-copy strong { font-weight: 600; color: var(--ink); }
+.cw-copy a { text-decoration: underline; text-underline-offset: 3px; }
+.cw-copy .dot { margin: 0 6px; opacity: .5; }
+.visitor-counter[hidden] { display: none; }
 
 /* ---------- 提示 ---------- */
 
@@ -616,50 +746,68 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background: #23231f;
-  color: #fff;
-  padding: 10px 18px;
-  border-radius: 20px;
-  font-size: 13px;
   z-index: 50;
-  box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: #fff;
+  font-size: 13px;
   pointer-events: none;
 }
-
 .toast[hidden] { display: none; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #191917;
-    --surface: #222220;
-    --ink: #ececE6;
-    --ink-soft: #a5a59d;
-    --ink-faint: #7a7a72;
-    --line: #33332f;
-    --accent: #64b9a1;
-    --accent-soft: #26332f;
-    --danger: #d97a68;
-  }
-  .btn:hover:not(:disabled) { background: #2c2c29; }
-  .btn-primary { color: #12211c; }
-  .btn-primary:hover:not(:disabled) { background: #7fcbb5; }
-  .field-row .f-label, .panel-muted, .img-card { background: #1d1d1b; }
-  .img-thumb { background: #f7f7f5; }
-  .mark-text { color: #111; }
+/* ---------- 斷點：1020px 並排改窄、760px 單欄 ---------- */
+
+@media (max-width: 1020px) {
+  :root { --sidebar-w: 280px; }
 }
 
-/* Casework 下一步卡：滿版編輯器裡浮在左下角，輸出 PDF 後出現，可關閉 */
-.casework-next-slot { position: fixed; left: 16px; bottom: 16px; z-index: 40; width: min(380px, calc(100vw - 32px)); }
-.casework-next-slot .dtc-next { margin: 0; box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
-@media print { .casework-next-slot { display: none; } }
+@media (max-width: 760px) {
+  .cw-hero { padding-top: 24px; }
+  .cw-hero h1 { font-size: 26px; }
+  .cw-toolbar { padding: 12px 16px; }
+  .cw-toolbar-group:last-child { width: 100%; }
+  .cw-toolbar-group:last-child .btn { flex: 1; }
+  .workspace {
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+  .sidebar {
+    width: auto;
+    flex: none;
+    max-height: 320px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .stage { height: 75vh; min-height: 420px; padding: 16px; }
+  .dong-tools-right { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .dong-tools-bar, .dtc-bar, .cw-privacy, .cw-toolbar, .sidebar,
+  .tool-guide-content, .cw-footer, .floating-bar, .toast,
+  .casework-next-slot, .skip-link { display: none !important; }
+}
 
 </style>
 </head>
 <body>
 
+<a class="skip-link" href="#workspace">跳到 PDF 工作區</a>
+
 <nav class="dong-tools-bar" aria-label="Dong Tools 品牌導覽">
   <div class="dong-tools-bar-inner">
-    <a class="dong-tools-brand" aria-label="Fill · Dong Tools（前往工具總站）" href="https://tools.donglinphoto.com/" target="_blank" rel="noopener noreferrer">
+    <a class="dong-tools-brand" aria-label="Fill · Dong Tools（前往工具總站，另開新分頁）" href="https://tools.donglinphoto.com/" target="_blank" rel="noopener noreferrer">
       <img alt="" width="32" height="32" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3R5bGU9ImNvbG9yOiNGRkZGRkYiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRG9uZyBUb29scyBGaWxsIj48ZyBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yOSA5SDEydjQ2aDM0VjQwTTI0IDQxbDMtMTIgMjAtMjAgOCA4LTIwIDIwLTExIDRaTTQyIDE0bDggOCIvPjwvZz48L3N2Zz4K">
       <span>Fill</span>
       <span class="dong-tools-family">Dong Tools</span>
@@ -668,7 +816,7 @@ label.btn:has(input:disabled) { opacity: 0.4; }
     <div class="dong-tools-right">
       <!-- 點手機版＝改變主意，把「留在電腦版」的記憶清掉，之後用手機開才會自動進手機版 -->
       <a class="dong-tools-alt-link" href="https://simple-pdf.donglinphoto.com/m/"
-         onclick="try{localStorage.removeItem('stayDesktop')}catch(e){}">📱 手機版</a>
+         onclick="try{localStorage.removeItem('stayDesktop')}catch(e){}">手機版</a>
       <a class="dong-tools-hub-link" href="https://tools.donglinphoto.com/" target="_blank" rel="noopener noreferrer">
         所有工具 <span aria-hidden="true">↗</span>
         <span class="sr-only">（另開新分頁）</span>
@@ -677,114 +825,159 @@ label.btn:has(input:disabled) { opacity: 0.4; }
   </div>
 </nav>
 
-<header class="topbar">
-  <h1 class="brand" style="margin:0;font-size:inherit">勞報單與 PDF 填寫工具</h1>
-  <div class="topbar-actions">
-    <label class="btn btn-ghost">
-      開啟 PDF
-      <input type="file" id="pdfInput" accept="application/pdf" hidden>
-    </label>
-    <button class="btn btn-ghost" id="clearMarksBtn" disabled>清空這份填寫</button>
-    <button class="btn btn-primary" id="exportBtn" disabled>輸出 PDF</button>
-  </div>
-</header>
+<main class="cw-main" id="main">
+  <div class="cw-wrap">
 
-<div class="layout">
+    <header class="cw-hero">
+      <p class="cw-tool"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3R5bGU9ImNvbG9yOiM2MjZCOTEiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRG9uZyBUb29scyBGaWxsIj48ZyBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yOSA5SDEydjQ2aDM0VjQwTTI0IDQxbDMtMTIgMjAtMjAgOCA4LTIwIDIwLTExIDRaTTQyIDE0bDggOCIvPjwvZz48L3N2Zz4K" alt="" width="28" height="28"><span>Fill</span></p>
+      <h1>勞報單與 PDF 填寫</h1>
+      <p class="cw-lead">在收到的勞報單或 PDF 上填字、放簽名與證件影本，輸出成新的 PDF，原表單內容不變。</p>
+      <ol class="cw-flow"><li><b>01</b>開啟 PDF</li><li><b>02</b>點選位置填字、放簽名</li><li><b>03</b>輸出 PDF</li></ol>
+    </header>
 
-  <aside class="sidebar">
-
-    <section class="panel panel-lead">
-      <p class="lead">在 PDF 上<strong>點一下就能打字</strong>。<br>打完點空白處結束，空的會自己消失。</p>
+    <section class="cw-privacy" aria-label="資料處理說明">
+      <p><b>資料只存在這台裝置的瀏覽器，不會上傳。</b>不用登入；換裝置或清除瀏覽器資料就會消失，填好的內容請輸出 PDF 保存。</p>
+      <details>
+        <summary>資料怎麼處理、要注意什麼</summary>
+        <ul>
+          <li>常用資料與圖片存在這個瀏覽器（localStorage / IndexedDB），PDF 本身與填寫內容不保存、不上傳。</li>
+          <li>PDF、簽名檔、證件影本都在這台裝置上處理，沒有伺服器。關閉或重新整理頁面後，這份 PDF 上的填寫內容就會消失。</li>
+          <li>輸出的 PDF 若含證件或存摺影本，寄出前請確認收件人。</li>
+          <li>使用共用電腦時，用完請按頁尾的「清除此工具的本機紀錄」。</li>
+          <li>頁尾的使用次數只會送出「有人開了這一頁」，不包含任何填寫內容。</li>
+        </ul>
+      </details>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>常用資料</h2>
-        <button class="link-btn" id="addFieldBtn">＋ 新增欄位</button>
-      </div>
-      <p class="hint">懶得重打的東西存這裡。點「放上去」再點位置，省一次輸入。用不到就空著。</p>
-      <div id="fieldList" class="field-list"></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2>圖片</h2>
-        <label class="link-btn">
-          ＋ 加入圖片
-          <input type="file" id="imgInput" accept="image/*" hidden multiple>
+    <section class="cw-toolbar" aria-label="文件操作">
+      <div class="cw-toolbar-group">
+        <label class="btn file-btn">
+          開啟 PDF
+          <input type="file" id="pdfInput" class="file-input" accept="application/pdf">
         </label>
+        <button type="button" class="btn quiet danger" id="clearMarksBtn" disabled>清空這份填寫</button>
       </div>
-      <p class="hint">簽名檔、身分證正反面。存在這台電腦的瀏覽器裡，不會上傳。</p>
-      <div id="imgList" class="img-list"></div>
-    </section>
-
-    <section class="panel">
-      <h2>符號</h2>
-      <p class="hint">點一下，再點 PDF 上的位置。</p>
-      <div class="symbol-row" id="symbolRow">
-        <button class="btn btn-small" data-sym="✓">✓</button>
-        <button class="btn btn-small" data-sym="✗">✗</button>
-        <button class="btn btn-small" data-sym="○">○</button>
-        <button class="btn btn-small" data-sym="—">—</button>
+      <div class="cw-toolbar-group">
+        <button type="button" class="btn primary" id="exportBtn" disabled>輸出 PDF</button>
       </div>
     </section>
 
-    <section class="panel panel-muted">
-      <h2>快捷鍵</h2>
-      <dl class="keys">
-        <dt>雙擊文字</dt><dd>改字</dd>
-        <dt>方向鍵</dt><dd>微調位置</dd>
-        <dt>Shift ＋ 方向鍵</dt><dd>大步移動</dd>
-        <dt>Delete</dt><dd>刪掉選中的</dd>
-        <dt>Esc</dt><dd>取消</dd>
-      </dl>
+    <section class="workspace" id="workspace" aria-label="PDF 工作區" tabindex="-1">
+
+      <aside class="sidebar" aria-label="常用資料、圖片與符號">
+
+        <section class="side-section">
+          <p class="lead">在 PDF 上點一下就能打字。打完點空白處結束，空的文字框會自動移除。</p>
+        </section>
+
+        <section class="side-section" aria-labelledby="fieldsTitle">
+          <div class="side-head">
+            <h2 id="fieldsTitle">常用資料</h2>
+            <button type="button" class="link-btn" id="addFieldBtn">＋ 新增欄位</button>
+          </div>
+          <p class="hint">常填的資料存在這裡。按「放上去」再點 PDF 上的位置。用不到可以留空。</p>
+          <div id="fieldList" class="field-list"></div>
+        </section>
+
+        <section class="side-section" aria-labelledby="imagesTitle">
+          <div class="side-head">
+            <h2 id="imagesTitle">圖片</h2>
+            <label class="link-btn file-btn">
+              ＋ 加入圖片
+              <input type="file" id="imgInput" class="file-input" accept="image/*" multiple>
+            </label>
+          </div>
+          <p class="hint">簽名檔、身分證正反面。存在這個瀏覽器，不會上傳。</p>
+          <div id="imgList" class="img-list"></div>
+        </section>
+
+        <section class="side-section" aria-labelledby="symbolsTitle">
+          <h2 id="symbolsTitle">符號</h2>
+          <p class="hint">按一下符號，再點 PDF 上的位置。</p>
+          <div class="symbol-row" id="symbolRow">
+            <button type="button" class="btn small" data-sym="✓" aria-label="打勾 ✓">✓</button>
+            <button type="button" class="btn small" data-sym="✗" aria-label="打叉 ✗">✗</button>
+            <button type="button" class="btn small" data-sym="○" aria-label="圓圈 ○">○</button>
+            <button type="button" class="btn small" data-sym="—" aria-label="橫線 —">—</button>
+          </div>
+        </section>
+
+        <section class="side-section side-muted" aria-labelledby="keysTitle">
+          <h2 id="keysTitle">快捷鍵</h2>
+          <dl class="keys">
+            <dt>雙擊文字</dt><dd>改字</dd>
+            <dt>方向鍵</dt><dd>微調位置</dd>
+            <dt>Shift ＋ 方向鍵</dt><dd>大步移動</dd>
+            <dt>Delete</dt><dd>刪除選取的項目</dd>
+            <dt>Esc</dt><dd>結束打字或取消</dd>
+          </dl>
+        </section>
+
+      </aside>
+
+      <div class="stage" id="stage">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-inner">
+            <h3>把 PDF 拖進這裡</h3>
+            <p>或按上方的「開啟 PDF」</p>
+          </div>
+        </div>
+        <div class="pages" id="pages"></div>
+      </div>
+
     </section>
 
-  </aside>
+    <div class="casework-next-slot" data-casework-next></div>
 
-  <main class="stage" id="stage">
-    <div class="empty-state" id="emptyState">
-      <div class="empty-inner">
-        <div class="empty-icon">📄</div>
-        <h3>把 PDF 拖進來</h3>
-        <p>或按右上角「開啟 PDF」</p>
-      </div>
-    </div>
-    <div class="pages" id="pages"></div>
-  </main>
+    <section class="tool-guide-content" aria-labelledby="guideTitle">
+      <h2 id="guideTitle">使用說明</h2>
+      <p>在收到的 PDF 上填入資料、簽名與圖片，輸出成新檔案。適合每家格式都不同的勞務報酬單，常用資料與簽名存一次，之後每份都能直接放上去。</p>
+      <h3>三步使用方法</h3>
+      <ol>
+        <li>按「開啟 PDF」，或把 PDF 拖進工作區。</li>
+        <li>在要填的位置點一下直接打字；簽名、證件影本先在左側「圖片」加入，再按「放上去」點選位置。大小用浮動工具列調整。</li>
+        <li>逐頁檢查位置與內容，按「輸出 PDF」存成新檔案。</li>
+      </ol>
+      <h3>常見問題</h3>
+      <details><summary>可以修改 PDF 原本的文字嗎？</summary><p>不行。工具是在原表單上疊一層文字與圖片，不會改寫 PDF 原本已印好的文字。原表單的文字、格線與條文都會保留。</p></details>
+      <details><summary>輸出後還能再改嗎？</summary><p>輸出的檔案已經把填寫內容固定在頁面上。要修改請重新開啟原始 PDF 再填一次，存起來的常用資料和圖片都還在。</p></details>
+      <details><summary>簽名等同電子簽署服務嗎？</summary><p>不是。這裡是將簽名圖片放入 PDF，沒有身分驗證、簽署流程或數位憑證。</p></details>
+      <details><summary>常用資料與圖片存在哪裡？</summary><p>存在這個瀏覽器裡，不會上傳。換瀏覽器、換電腦或清除瀏覽器資料後需要重新輸入；也可以用頁尾的「清除此工具的本機紀錄」自行刪除。</p></details>
+      <details><summary>手機會保留填寫內容嗎？</summary><p>手機版不保存任何內容，關閉頁面前請先輸出 PDF；電腦版另有常用資料與圖片保存功能。</p></details>
+      <p><a href="https://tools.donglinphoto.com/" target="_blank" rel="noopener">查看 Dong Tools 的照片排版、報價與文件工具<span class="sr-only">（另開新分頁）</span></a></p>
+    </section>
 
-</div>
+  </div>
+</main>
 
-<details class="tool-guide"><summary>勞報單與 PDF 填寫工具：用途與使用方法</summary><section class="tool-guide-content" aria-label="勞報單與 PDF 填寫工具使用說明"><h2>勞報單與 PDF 填寫工具可以做什麼？</h2><p>在收到的 PDF 上填入資料、簽名與圖片，輸出新檔案，適合廠商提供的不同格式勞務報酬單。</p><h2>三步使用方法</h2><ol><li>開啟要填寫的原始 PDF。</li><li>點選位置輸入文字，依需要加入簽名或圖片並調整位置。</li><li>檢查每一頁的內容，再輸出新的 PDF。</li></ol><h2>常見問題</h2><details><summary>可以修改 PDF 原本的文字嗎？</summary><p>工具是在原表單上加入文字與圖片，不會改寫 PDF 原本已印好的文字。</p></details><details><summary>簽名等同電子簽署服務嗎？</summary><p>這裡是將簽名圖片放入 PDF，沒有身分驗證、簽署流程或數位憑證。</p></details><details><summary>手機會保留填寫內容嗎？</summary><p>手機版內容只留在目前頁面，關閉前請先輸出 PDF；桌面版另有常用資料與圖片保存功能。</p></details><p><a href="https://tools.donglinphoto.com/">查看 Dong Tools 的照片排版、報價與文件工具</a></p></section></details>
-<footer class="site-footer">
-  <span>© <span id="year">2026</span> <strong>Dong Lin Photo</strong></span>
-  <span class="dot" aria-hidden="true">·</span>
-  <a href="https://donglinphoto.com" target="_blank" rel="noopener noreferrer">donglinphoto.com<span class="sr-only">（另開新分頁）</span></a>
-  <span class="dot" aria-hidden="true">·</span>
-  <span>單子填完了，也順便看看照片？攝影作品、拍攝委託與更多資訊，歡迎到網站逛逛。</span>
-  <span id="visits" class="visits" hidden></span>
+<footer class="cw-footer">
+  <div class="cw-wrap">
+    <p>填寫位置與內容請在輸出前自行核對，最終內容以雙方確認為準。本工具不構成法律或稅務意見。</p>
+    <div class="cw-footer-actions"><span class="cw-save" id="saveStatus" role="status">常用資料與圖片保存在這個瀏覽器</span><button type="button" class="btn quiet danger small" id="clearLocalBtn">清除此工具的本機紀錄</button></div>
+    <p class="cw-copy">© <span id="year">2026</span> <strong>Dong Lin Photo</strong><span class="dot" aria-hidden="true">·</span>保留所有權利<span class="dot" aria-hidden="true">·</span><a href="https://donglinphoto.com" target="_blank" rel="noopener noreferrer">donglinphoto.com<span class="sr-only">（另開新分頁）</span></a><span class="dot" aria-hidden="true">·</span>單子填完了，也順便看看照片？攝影作品、拍攝委託與更多資訊，歡迎到網站逛逛。</p>
+    <p class="visitor-counter" id="visits" hidden></p>
+  </div>
 </footer>
 
 <!-- 選取元素後的浮動工具列 -->
 <div class="floating-bar" id="floatBar" hidden>
   <div class="fb-group" id="fbTextGroup">
-    <button class="fb-btn" data-act="size-down" title="縮小字">A−</button>
+    <button type="button" class="fb-btn" data-act="size-down" title="縮小字" aria-label="縮小字">A−</button>
     <span class="fb-val" id="fbSize">14</span>
-    <button class="fb-btn" data-act="size-up" title="放大字">A＋</button>
+    <button type="button" class="fb-btn" data-act="size-up" title="放大字" aria-label="放大字">A＋</button>
     <span class="fb-sep"></span>
-    <button class="fb-btn fb-edit" data-act="edit">改字</button>
+    <button type="button" class="fb-btn fb-edit" data-act="edit">改字</button>
   </div>
   <div class="fb-group" id="fbImgGroup">
-    <button class="fb-btn" data-act="scale-down" title="縮小">−</button>
+    <button type="button" class="fb-btn" data-act="scale-down" title="縮小" aria-label="縮小圖片">−</button>
     <span class="fb-val" id="fbScale">100%</span>
-    <button class="fb-btn" data-act="scale-up" title="放大">＋</button>
+    <button type="button" class="fb-btn" data-act="scale-up" title="放大" aria-label="放大圖片">＋</button>
   </div>
   <span class="fb-sep"></span>
-  <button class="fb-btn fb-del" data-act="delete" title="刪除">刪除</button>
+  <button type="button" class="fb-btn fb-del" data-act="delete" title="刪除">刪除</button>
 </div>
 
-<div class="casework-next-slot" data-casework-next></div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>/**
  * @licstart The following is the entire license notice for the
@@ -930,6 +1123,8 @@ const el = {
   fbSize: $('fbSize'),
   fbScale: $('fbScale'),
   toast: $('toast'),
+  saveStatus: $('saveStatus'),
+  clearLocalBtn: $('clearLocalBtn'),
 };
 
 /* ============================================================
@@ -952,9 +1147,18 @@ function loadFields() {
 function saveFields() {
   try {
     localStorage.setItem(FIELDS_KEY, JSON.stringify(state.fields));
+    setSaveStatus(SAVED_TEXT);
   } catch (_) {
+    setSaveStatus('常用資料沒有存進瀏覽器，可能空間已滿');
     toast('資料存不進瀏覽器，可能空間滿了');
   }
+}
+
+/* 頁尾的保存狀態。文字沒變就不動，螢幕閱讀器才不會每打一個字就念一次。 */
+const SAVED_TEXT = '常用資料與圖片保存在這個瀏覽器';
+
+function setSaveStatus(text) {
+  if (el.saveStatus && el.saveStatus.textContent !== text) el.saveStatus.textContent = text;
 }
 
 /* 圖片儲存：優先 IndexedDB，不能用就退回 localStorage。
@@ -1005,7 +1209,8 @@ function lsWrite(list) {
     localStorage.setItem(IMAGES_KEY, JSON.stringify(list));
     return true;
   } catch (_) {
-    toast('圖片存不下來，這個瀏覽器空間滿了——改用 Chrome 開會比較穩', 4500);
+    setSaveStatus('圖片沒有存進瀏覽器，可能空間已滿');
+    toast('圖片存不下來，這個瀏覽器空間已滿，改用 Chrome 開會比較穩', 4500);
     return false;
   }
 }
@@ -1046,6 +1251,18 @@ async function dbDelete(id) {
   });
 }
 
+async function dbClear() {
+  try { localStorage.removeItem(IMAGES_KEY); } catch (_) { /* 沒有就算了 */ }
+  if ((await pickStore()) === 'ls') return;
+  const d = await db();
+  await new Promise((resolve, reject) => {
+    const tx = d.transaction('images', 'readwrite');
+    tx.objectStore('images').clear();
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 /* ============================================================
    小工具
    ============================================================ */
@@ -1078,6 +1295,7 @@ function renderFields() {
     labelInput.className = 'f-label';
     labelInput.value = field.label;
     labelInput.placeholder = '欄位名';
+    labelInput.setAttribute('aria-label', `第 ${i + 1} 個欄位的名稱`);
     labelInput.addEventListener('input', () => {
       field.label = labelInput.value;
       saveFields();
@@ -1086,6 +1304,7 @@ function renderFields() {
     const valueInput = document.createElement('input');
     valueInput.value = field.value;
     valueInput.placeholder = '內容';
+    valueInput.setAttribute('aria-label', `${field.label || `第 ${i + 1} 個欄位`}的內容`);
     valueInput.addEventListener('input', () => {
       field.value = valueInput.value;
       saveFields();
@@ -1101,13 +1320,17 @@ function renderFields() {
     placeBtn.className = 'icon-btn';
     placeBtn.textContent = '放上去';
     placeBtn.dataset.fieldIndex = String(i);
+    placeBtn.setAttribute('aria-label', `把「${field.label || '這個欄位'}」放到 PDF 上`);
     placeBtn.addEventListener('click', () => armText(field.value));
 
     const delBtn = document.createElement('button');
     delBtn.className = 'icon-btn icon-btn-del';
     delBtn.textContent = '✕';
     delBtn.title = '刪除欄位';
+    delBtn.setAttribute('aria-label', `刪除欄位「${field.label || '未命名'}」`);
     delBtn.addEventListener('click', () => {
+      const hasData = field.label.trim() || field.value.trim();
+      if (hasData && !confirm(`刪除「${field.label || '未命名'}」這個欄位？存在這個瀏覽器的內容會一起刪除，無法復原。`)) return;
       state.fields.splice(i, 1);
       saveFields();
       renderFields();
@@ -1159,14 +1382,16 @@ function renderImages() {
     const placeBtn = document.createElement('button');
     placeBtn.className = 'icon-btn';
     placeBtn.textContent = '放上去';
+    placeBtn.setAttribute('aria-label', `把圖片「${img.name}」放到 PDF 上`);
     placeBtn.addEventListener('click', () => armImage(img.id));
 
     const delBtn = document.createElement('button');
     delBtn.className = 'icon-btn icon-btn-del';
     delBtn.textContent = '✕';
     delBtn.title = '刪除圖片';
+    delBtn.setAttribute('aria-label', `刪除圖片「${img.name}」`);
     delBtn.addEventListener('click', async () => {
-      if (!confirm(`確定刪除「${img.name}」？`)) return;
+      if (!confirm(`刪除圖片「${img.name}」？會從這個瀏覽器移除，無法復原；已經放到 PDF 上的不受影響。`)) return;
       await dbDelete(img.id);
       state.images = state.images.filter((x) => x.id !== img.id);
       if (state.armed?.kind === 'image' && state.armed.imgId === img.id) disarm();
@@ -1241,7 +1466,11 @@ async function addImageFiles(files) {
       lastWidth: DEFAULT_IMG_WIDTH,
     };
 
-    await dbPut(rec);
+    try {
+      if ((await dbPut(rec)) !== false) setSaveStatus(SAVED_TEXT);
+    } catch (_) {
+      setSaveStatus('圖片沒有存進瀏覽器，重新整理後會消失');
+    }
     state.images.push(rec);
   }
   renderImages();
@@ -1862,7 +2091,7 @@ el.exportBtn.addEventListener('click', exportPdf);
 el.clearMarksBtn.addEventListener('click', () => {
   stopEditing();
   if (!state.marks.length) return;
-  if (!confirm('清空這份 PDF 上所有填寫的內容？（存起來的資料和圖片不會被刪）')) return;
+  if (!confirm('清空這份 PDF 上所有填寫的文字與圖片？清空後無法復原。存在左側的常用資料和圖片不會刪除。')) return;
   state.marks.forEach((m) => markNode(m.id)?.remove());
   state.marks = [];
   select(null);
@@ -1976,6 +2205,15 @@ el.stage.addEventListener('scroll', () => {
   if (state.selectedId) positionFloatBar(state.selectedId);
 });
 
+// 整頁也會捲動（工作區不再是滿版），工具列要跟著標註走
+window.addEventListener('scroll', () => {
+  if (state.selectedId) positionFloatBar(state.selectedId);
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  if (state.selectedId) positionFloatBar(state.selectedId);
+});
+
 /* 拖放檔案 */
 
 ['dragenter', 'dragover'].forEach((evt) => {
@@ -2005,6 +2243,36 @@ el.stage.addEventListener('drop', async (e) => {
   }
 });
 
+/* 頁尾：清除此工具的本機紀錄（常用資料、圖片、留在電腦版的選擇） */
+
+el.clearLocalBtn?.addEventListener('click', async () => {
+  const placed = state.marks.filter((m) => m.kind === 'image');
+  const extra = placed.length ? '這份 PDF 上已放的圖片也會一起移除。' : '';
+  if (!confirm(`清除這個瀏覽器裡保存的常用資料與圖片（簽名檔、證件影本）？清除後無法復原。${extra}目前 PDF 上的文字不受影響。`)) return;
+
+  stopEditing();
+  try {
+    await dbClear();
+  } catch (err) {
+    console.error(err);
+    toast('圖片紀錄沒有清除成功，請從瀏覽器設定清除這個網站的資料', 4500);
+    return;
+  }
+  try {
+    localStorage.removeItem(FIELDS_KEY);
+    localStorage.removeItem('stayDesktop');
+  } catch (_) { /* 讀不到 localStorage 就沒有東西可清 */ }
+
+  placed.forEach((m) => deleteMark(m.id));
+  if (state.armed?.kind === 'image') disarm();
+  state.images = [];
+  state.fields = DEFAULT_FIELDS.map((f) => ({ ...f }));
+  renderFields();
+  renderImages();
+  setSaveStatus('已清除此工具的本機紀錄');
+  toast('已清除此工具的本機紀錄');
+});
+
 /* ============================================================
    啟動
    ============================================================ */
@@ -2019,7 +2287,7 @@ function showVisits() {
     .then((r) => r.json())
     .then((d) => {
       if (!d || !d.value) return;
-      el.textContent = `・✍️ 已代填 ${d.value.toLocaleString()} 份沒人想填的表`;
+      el.textContent = `這個工具已被開啟 ${d.value.toLocaleString()} 次`;
       el.hidden = false;
     })
     .catch(() => {});

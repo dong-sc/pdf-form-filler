@@ -73,6 +73,8 @@ const el = {
   fbSize: $('fbSize'),
   fbScale: $('fbScale'),
   toast: $('toast'),
+  saveStatus: $('saveStatus'),
+  clearLocalBtn: $('clearLocalBtn'),
 };
 
 /* ============================================================
@@ -95,9 +97,18 @@ function loadFields() {
 function saveFields() {
   try {
     localStorage.setItem(FIELDS_KEY, JSON.stringify(state.fields));
+    setSaveStatus(SAVED_TEXT);
   } catch (_) {
+    setSaveStatus('常用資料沒有存進瀏覽器，可能空間已滿');
     toast('資料存不進瀏覽器，可能空間滿了');
   }
+}
+
+/* 頁尾的保存狀態。文字沒變就不動，螢幕閱讀器才不會每打一個字就念一次。 */
+const SAVED_TEXT = '常用資料與圖片保存在這個瀏覽器';
+
+function setSaveStatus(text) {
+  if (el.saveStatus && el.saveStatus.textContent !== text) el.saveStatus.textContent = text;
 }
 
 /* 圖片儲存：優先 IndexedDB，不能用就退回 localStorage。
@@ -148,7 +159,8 @@ function lsWrite(list) {
     localStorage.setItem(IMAGES_KEY, JSON.stringify(list));
     return true;
   } catch (_) {
-    toast('圖片存不下來，這個瀏覽器空間滿了——改用 Chrome 開會比較穩', 4500);
+    setSaveStatus('圖片沒有存進瀏覽器，可能空間已滿');
+    toast('圖片存不下來，這個瀏覽器空間已滿，改用 Chrome 開會比較穩', 4500);
     return false;
   }
 }
@@ -189,6 +201,18 @@ async function dbDelete(id) {
   });
 }
 
+async function dbClear() {
+  try { localStorage.removeItem(IMAGES_KEY); } catch (_) { /* 沒有就算了 */ }
+  if ((await pickStore()) === 'ls') return;
+  const d = await db();
+  await new Promise((resolve, reject) => {
+    const tx = d.transaction('images', 'readwrite');
+    tx.objectStore('images').clear();
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
 /* ============================================================
    小工具
    ============================================================ */
@@ -221,6 +245,7 @@ function renderFields() {
     labelInput.className = 'f-label';
     labelInput.value = field.label;
     labelInput.placeholder = '欄位名';
+    labelInput.setAttribute('aria-label', `第 ${i + 1} 個欄位的名稱`);
     labelInput.addEventListener('input', () => {
       field.label = labelInput.value;
       saveFields();
@@ -229,6 +254,7 @@ function renderFields() {
     const valueInput = document.createElement('input');
     valueInput.value = field.value;
     valueInput.placeholder = '內容';
+    valueInput.setAttribute('aria-label', `${field.label || `第 ${i + 1} 個欄位`}的內容`);
     valueInput.addEventListener('input', () => {
       field.value = valueInput.value;
       saveFields();
@@ -244,13 +270,17 @@ function renderFields() {
     placeBtn.className = 'icon-btn';
     placeBtn.textContent = '放上去';
     placeBtn.dataset.fieldIndex = String(i);
+    placeBtn.setAttribute('aria-label', `把「${field.label || '這個欄位'}」放到 PDF 上`);
     placeBtn.addEventListener('click', () => armText(field.value));
 
     const delBtn = document.createElement('button');
     delBtn.className = 'icon-btn icon-btn-del';
     delBtn.textContent = '✕';
     delBtn.title = '刪除欄位';
+    delBtn.setAttribute('aria-label', `刪除欄位「${field.label || '未命名'}」`);
     delBtn.addEventListener('click', () => {
+      const hasData = field.label.trim() || field.value.trim();
+      if (hasData && !confirm(`刪除「${field.label || '未命名'}」這個欄位？存在這個瀏覽器的內容會一起刪除，無法復原。`)) return;
       state.fields.splice(i, 1);
       saveFields();
       renderFields();
@@ -302,14 +332,16 @@ function renderImages() {
     const placeBtn = document.createElement('button');
     placeBtn.className = 'icon-btn';
     placeBtn.textContent = '放上去';
+    placeBtn.setAttribute('aria-label', `把圖片「${img.name}」放到 PDF 上`);
     placeBtn.addEventListener('click', () => armImage(img.id));
 
     const delBtn = document.createElement('button');
     delBtn.className = 'icon-btn icon-btn-del';
     delBtn.textContent = '✕';
     delBtn.title = '刪除圖片';
+    delBtn.setAttribute('aria-label', `刪除圖片「${img.name}」`);
     delBtn.addEventListener('click', async () => {
-      if (!confirm(`確定刪除「${img.name}」？`)) return;
+      if (!confirm(`刪除圖片「${img.name}」？會從這個瀏覽器移除，無法復原；已經放到 PDF 上的不受影響。`)) return;
       await dbDelete(img.id);
       state.images = state.images.filter((x) => x.id !== img.id);
       if (state.armed?.kind === 'image' && state.armed.imgId === img.id) disarm();
@@ -384,7 +416,11 @@ async function addImageFiles(files) {
       lastWidth: DEFAULT_IMG_WIDTH,
     };
 
-    await dbPut(rec);
+    try {
+      if ((await dbPut(rec)) !== false) setSaveStatus(SAVED_TEXT);
+    } catch (_) {
+      setSaveStatus('圖片沒有存進瀏覽器，重新整理後會消失');
+    }
     state.images.push(rec);
   }
   renderImages();
@@ -1005,7 +1041,7 @@ el.exportBtn.addEventListener('click', exportPdf);
 el.clearMarksBtn.addEventListener('click', () => {
   stopEditing();
   if (!state.marks.length) return;
-  if (!confirm('清空這份 PDF 上所有填寫的內容？（存起來的資料和圖片不會被刪）')) return;
+  if (!confirm('清空這份 PDF 上所有填寫的文字與圖片？清空後無法復原。存在左側的常用資料和圖片不會刪除。')) return;
   state.marks.forEach((m) => markNode(m.id)?.remove());
   state.marks = [];
   select(null);
@@ -1119,6 +1155,15 @@ el.stage.addEventListener('scroll', () => {
   if (state.selectedId) positionFloatBar(state.selectedId);
 });
 
+// 整頁也會捲動（工作區不再是滿版），工具列要跟著標註走
+window.addEventListener('scroll', () => {
+  if (state.selectedId) positionFloatBar(state.selectedId);
+}, { passive: true });
+
+window.addEventListener('resize', () => {
+  if (state.selectedId) positionFloatBar(state.selectedId);
+});
+
 /* 拖放檔案 */
 
 ['dragenter', 'dragover'].forEach((evt) => {
@@ -1148,6 +1193,36 @@ el.stage.addEventListener('drop', async (e) => {
   }
 });
 
+/* 頁尾：清除此工具的本機紀錄（常用資料、圖片、留在電腦版的選擇） */
+
+el.clearLocalBtn?.addEventListener('click', async () => {
+  const placed = state.marks.filter((m) => m.kind === 'image');
+  const extra = placed.length ? '這份 PDF 上已放的圖片也會一起移除。' : '';
+  if (!confirm(`清除這個瀏覽器裡保存的常用資料與圖片（簽名檔、證件影本）？清除後無法復原。${extra}目前 PDF 上的文字不受影響。`)) return;
+
+  stopEditing();
+  try {
+    await dbClear();
+  } catch (err) {
+    console.error(err);
+    toast('圖片紀錄沒有清除成功，請從瀏覽器設定清除這個網站的資料', 4500);
+    return;
+  }
+  try {
+    localStorage.removeItem(FIELDS_KEY);
+    localStorage.removeItem('stayDesktop');
+  } catch (_) { /* 讀不到 localStorage 就沒有東西可清 */ }
+
+  placed.forEach((m) => deleteMark(m.id));
+  if (state.armed?.kind === 'image') disarm();
+  state.images = [];
+  state.fields = DEFAULT_FIELDS.map((f) => ({ ...f }));
+  renderFields();
+  renderImages();
+  setSaveStatus('已清除此工具的本機紀錄');
+  toast('已清除此工具的本機紀錄');
+});
+
 /* ============================================================
    啟動
    ============================================================ */
@@ -1162,7 +1237,7 @@ function showVisits() {
     .then((r) => r.json())
     .then((d) => {
       if (!d || !d.value) return;
-      el.textContent = `・✍️ 已代填 ${d.value.toLocaleString()} 份沒人想填的表`;
+      el.textContent = `這個工具已被開啟 ${d.value.toLocaleString()} 次`;
       el.hidden = false;
     })
     .catch(() => {});
