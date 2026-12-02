@@ -4,7 +4,7 @@
    ============================================================ */
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   /* 每個工具只改這兩行 */
   --tool: #626b91;
   --tool-soft: #eceef5;
@@ -19,6 +19,7 @@
   --soft: #f0f0e8;
   --primary: #23261f;
   --primary-hover: #10120e;
+  --on-primary: #ffffff;
   --focus: #9a9c8a;
   --warn-bg: #f7f2e2;
   --warn-line: #e2d6ad;
@@ -47,7 +48,38 @@
   --accent-soft: var(--soft);
   --danger: var(--bad);
   --sel: #2f7de1;          /* PDF 上選取框，只用在畫布 */
+  --stage: var(--soft);    /* PDF 頁面四周的底色 */
+  --stage-drop: var(--paper);
   --sidebar-w: 320px;
+}
+
+/* 深色模式（§8）：依系統設定自動切換。PDF 頁面、圖片縮圖框與品牌列維持原樣。 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e7e7e1;
+    --muted: #a5a79d;
+    --faint: #7f8178;
+    --line: #33352f;
+    --line-strong: #4a4c45;
+    --paper: #151613;
+    --surface: #1d1f1b;
+    --soft: #262823;
+    --primary: #ecece6;
+    --primary-hover: #ffffff;
+    --on-primary: #151613;
+    --focus: #8c8e7f;
+    --warn-bg: #29251a;
+    --warn-line: #4b4227;
+    --warn-ink: #e1c98d;
+    --bad: #e2917f;
+    --ok: #9fc28c;
+    /* 識別色提亮，各工具只改這兩行 */
+    --tool: #a3abd4;
+    --tool-soft: #1f2130;
+
+    --stage: #10110e;
+    --stage-drop: var(--paper);
+  }
 }
 
 @media (max-width: 760px) {
@@ -297,7 +329,7 @@ a { color: inherit; }
 .btn.primary {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 .btn.primary:hover:not(:disabled) {
   background: var(--primary-hover);
@@ -422,6 +454,7 @@ label.btn:has(input:disabled) { opacity: .45; }
   outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
+.field-row input::placeholder { color: var(--faint); }
 .field-row .f-label { color: var(--muted); }
 
 .field-actions { display: flex; gap: 2px; }
@@ -440,7 +473,7 @@ label.btn:has(input:disabled) { opacity: .45; }
   cursor: pointer;
 }
 .icon-btn:hover { background: var(--soft); }
-.icon-btn.is-armed { background: var(--primary); border-color: var(--primary); color: #fff; }
+.icon-btn.is-armed { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .icon-btn-del {
   border-color: transparent;
   background: transparent;
@@ -522,13 +555,13 @@ label.btn:has(input:disabled) { opacity: .45; }
   overflow: auto;
   position: relative;
   padding: 24px;
-  background: var(--soft);
+  background: var(--stage);
 }
 .stage.is-armed { cursor: crosshair; }
 .stage.is-dragover {
   outline: 2px dashed var(--line-strong);
   outline-offset: -10px;
-  background: var(--paper);
+  background: var(--stage-drop);
 }
 
 .empty-state {
@@ -630,7 +663,7 @@ label.btn:has(input:disabled) { opacity: .45; }
   padding: 4px;
   border-radius: var(--radius);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 12px;
 }
 .floating-bar[hidden] { display: none; }
@@ -643,20 +676,20 @@ label.btn:has(input:disabled) { opacity: .45; }
   border: none;
   border-radius: 5px;
   background: none;
-  color: #fff;
+  color: inherit;
   font: inherit;
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
 }
-.fb-btn:hover { background: rgba(255, 255, 255, 0.16); }
-.fb-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.fb-btn:hover { background: color-mix(in srgb, var(--on-primary) 16%, transparent); }
+.fb-btn:focus-visible { outline: 2px solid var(--on-primary); outline-offset: 1px; }
 .fb-del:hover { background: var(--bad); }
 
 .fb-val {
   min-width: 40px;
   text-align: center;
-  color: #c9c9c2;
+  opacity: .75;
   font-variant-numeric: tabular-nums;
 }
 
@@ -664,7 +697,8 @@ label.btn:has(input:disabled) { opacity: .45; }
   width: 1px;
   height: 16px;
   margin: 0 3px;
-  background: rgba(255, 255, 255, 0.22);
+  background: currentColor;
+  opacity: .25;
 }
 
 /* ---------- 下一步卡（輸出 PDF 後由 series.js 放進來）---------- */
@@ -727,7 +761,7 @@ label.btn:has(input:disabled) { opacity: .45; }
   padding: 10px 18px;
   border-radius: var(--radius);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 13px;
   pointer-events: none;
 }
@@ -743,8 +777,10 @@ label.btn:has(input:disabled) { opacity: .45; }
   .cw-hero { padding-top: 24px; }
   .cw-hero h1 { font-size: 26px; }
   .cw-toolbar { padding: 12px 16px; }
-  .cw-toolbar-group:last-child { width: 100%; }
-  .cw-toolbar-group:last-child .btn { flex: 1; }
+  /* 直排時主按鈕排第一 */
+  .cw-toolbar-end { order: -1; width: 100%; }
+  .cw-toolbar-end .btn { flex: 1; }
+  .cw-toolbar-end .btn.primary { order: -1; flex-basis: 100%; }
   .workspace {
     flex-direction: column;
     height: auto;

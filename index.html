@@ -81,12 +81,14 @@ try {
     </header>
 
     <section class="cw-privacy" aria-label="資料處理說明">
-      <p><b>資料只存在這台裝置的瀏覽器，不會上傳。</b>不用登入；換裝置或清除瀏覽器資料就會消失，填好的內容請輸出 PDF 保存。</p>
+      <p><b>資料只存在這台裝置的瀏覽器，不會上傳。</b>不用登入；換裝置或清除瀏覽器資料就會消失，重要內容請匯出備份。PDF 上填的內容不保存，填好請先輸出 PDF。</p>
       <details>
         <summary>資料怎麼處理、要注意什麼</summary>
         <ul>
           <li>常用資料與圖片存在這個瀏覽器（localStorage / IndexedDB），PDF 本身與填寫內容不保存、不上傳。</li>
           <li>PDF、簽名檔、證件影本都在這台裝置上處理，沒有伺服器。關閉或重新整理頁面後，這份 PDF 上的填寫內容就會消失。</li>
+          <li>「匯出備份」會下載一個 JSON 檔，只包含常用資料與圖片，可以用「匯入備份」搬到另一台電腦或瀏覽器。目前開啟的 PDF 與上面填的內容不在備份裡。</li>
+          <li>備份檔沒有加密，可能含身分證字號、銀行帳號與簽名、證件影像，請存放在安全的地方，不要寄給別人。</li>
           <li>輸出的 PDF 若含證件或存摺影本，寄出前請確認收件人。</li>
           <li>使用共用電腦時，用完請按頁尾的「清除此工具的本機紀錄」。</li>
           <li>頁尾的使用次數只會送出「有人開了這一頁」，不包含任何填寫內容。</li>
@@ -102,8 +104,14 @@ try {
         </label>
         <button type="button" class="btn quiet danger" id="clearMarksBtn" disabled>清空這份填寫</button>
       </div>
-      <div class="cw-toolbar-group">
+      <div class="cw-toolbar-group cw-toolbar-end">
+        <button type="button" class="btn" id="exportBackupBtn" aria-describedby="backupHint"><span aria-hidden="true">↓</span> 匯出備份</button>
+        <label class="btn file-btn">
+          <span aria-hidden="true">↑</span> 匯入備份
+          <input type="file" id="importBackupInput" class="file-input" accept="application/json,.json" aria-describedby="backupHint">
+        </label>
         <button type="button" class="btn primary" id="exportBtn" disabled>輸出 PDF</button>
+        <span class="sr-only" id="backupHint">備份只包含常用資料與圖片，不含目前的 PDF 與上面填的內容。</span>
       </div>
     </section>
 
@@ -187,7 +195,8 @@ try {
       <details><summary>可以修改 PDF 原本的文字嗎？</summary><p>不行。工具是在原表單上疊一層文字與圖片，不會改寫 PDF 原本已印好的文字。原表單的文字、格線與條文都會保留。</p></details>
       <details><summary>輸出後還能再改嗎？</summary><p>輸出的檔案已經把填寫內容固定在頁面上。要修改請重新開啟原始 PDF 再填一次，存起來的常用資料和圖片都還在。</p></details>
       <details><summary>簽名等同電子簽署服務嗎？</summary><p>不是。這裡是將簽名圖片放入 PDF，沒有身分驗證、簽署流程或數位憑證。</p></details>
-      <details><summary>常用資料與圖片存在哪裡？</summary><p>存在這個瀏覽器裡，不會上傳。換瀏覽器、換電腦或清除瀏覽器資料後需要重新輸入；也可以用頁尾的「清除此工具的本機紀錄」自行刪除。</p></details>
+      <details><summary>常用資料與圖片存在哪裡？</summary><p>存在這個瀏覽器裡，不會上傳。清除瀏覽器資料就會消失，換瀏覽器或換電腦也看不到；也可以用頁尾的「清除此工具的本機紀錄」自行刪除。</p></details>
+      <details><summary>怎麼備份，或搬到另一台電腦？</summary><p>按工具列的「匯出備份」，會下載「勞報單填寫-備份-日期.json」，裡面是常用資料與圖片。到另一台電腦或瀏覽器按「匯入備份」選這個檔案即可；名稱相同的欄位與內容相同的圖片會略過，不會覆蓋現有資料。備份不包含目前開啟的 PDF 與上面填的文字和圖片位置。檔案沒有加密，可能含身分證字號、銀行帳號與簽名、證件影像，請妥善保存。</p></details>
       <details><summary>手機會保留填寫內容嗎？</summary><p>手機版不保存任何內容，關閉頁面前請先輸出 PDF；電腦版另有常用資料與圖片保存功能。</p></details>
       <p><a href="https://tools.donglinphoto.com/" target="_blank" rel="noopener">查看 Dong Tools 的照片排版、報價與文件工具<span class="sr-only">（另開新分頁）</span></a></p>
     </section>
