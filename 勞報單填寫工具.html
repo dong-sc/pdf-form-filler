@@ -28,7 +28,7 @@
    ============================================================ */
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   /* 每個工具只改這兩行 */
   --tool: #626b91;
   --tool-soft: #eceef5;
@@ -43,6 +43,7 @@
   --soft: #f0f0e8;
   --primary: #23261f;
   --primary-hover: #10120e;
+  --on-primary: #ffffff;
   --focus: #9a9c8a;
   --warn-bg: #f7f2e2;
   --warn-line: #e2d6ad;
@@ -71,7 +72,38 @@
   --accent-soft: var(--soft);
   --danger: var(--bad);
   --sel: #2f7de1;          /* PDF 上選取框，只用在畫布 */
+  --stage: var(--soft);    /* PDF 頁面四周的底色 */
+  --stage-drop: var(--paper);
   --sidebar-w: 320px;
+}
+
+/* 深色模式（§8）：依系統設定自動切換。PDF 頁面、圖片縮圖框與品牌列維持原樣。 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e7e7e1;
+    --muted: #a5a79d;
+    --faint: #7f8178;
+    --line: #33352f;
+    --line-strong: #4a4c45;
+    --paper: #151613;
+    --surface: #1d1f1b;
+    --soft: #262823;
+    --primary: #ecece6;
+    --primary-hover: #ffffff;
+    --on-primary: #151613;
+    --focus: #8c8e7f;
+    --warn-bg: #29251a;
+    --warn-line: #4b4227;
+    --warn-ink: #e1c98d;
+    --bad: #e2917f;
+    --ok: #9fc28c;
+    /* 識別色提亮，各工具只改這兩行 */
+    --tool: #a3abd4;
+    --tool-soft: #1f2130;
+
+    --stage: #10110e;
+    --stage-drop: var(--paper);
+  }
 }
 
 @media (max-width: 760px) {
@@ -321,7 +353,7 @@ a { color: inherit; }
 .btn.primary {
   background: var(--primary);
   border-color: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
 }
 .btn.primary:hover:not(:disabled) {
   background: var(--primary-hover);
@@ -446,6 +478,7 @@ label.btn:has(input:disabled) { opacity: .45; }
   outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
+.field-row input::placeholder { color: var(--faint); }
 .field-row .f-label { color: var(--muted); }
 
 .field-actions { display: flex; gap: 2px; }
@@ -464,7 +497,7 @@ label.btn:has(input:disabled) { opacity: .45; }
   cursor: pointer;
 }
 .icon-btn:hover { background: var(--soft); }
-.icon-btn.is-armed { background: var(--primary); border-color: var(--primary); color: #fff; }
+.icon-btn.is-armed { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .icon-btn-del {
   border-color: transparent;
   background: transparent;
@@ -546,13 +579,13 @@ label.btn:has(input:disabled) { opacity: .45; }
   overflow: auto;
   position: relative;
   padding: 24px;
-  background: var(--soft);
+  background: var(--stage);
 }
 .stage.is-armed { cursor: crosshair; }
 .stage.is-dragover {
   outline: 2px dashed var(--line-strong);
   outline-offset: -10px;
-  background: var(--paper);
+  background: var(--stage-drop);
 }
 
 .empty-state {
@@ -654,7 +687,7 @@ label.btn:has(input:disabled) { opacity: .45; }
   padding: 4px;
   border-radius: var(--radius);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 12px;
 }
 .floating-bar[hidden] { display: none; }
@@ -667,20 +700,20 @@ label.btn:has(input:disabled) { opacity: .45; }
   border: none;
   border-radius: 5px;
   background: none;
-  color: #fff;
+  color: inherit;
   font: inherit;
   font-size: 12px;
   white-space: nowrap;
   cursor: pointer;
 }
-.fb-btn:hover { background: rgba(255, 255, 255, 0.16); }
-.fb-btn:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.fb-btn:hover { background: color-mix(in srgb, var(--on-primary) 16%, transparent); }
+.fb-btn:focus-visible { outline: 2px solid var(--on-primary); outline-offset: 1px; }
 .fb-del:hover { background: var(--bad); }
 
 .fb-val {
   min-width: 40px;
   text-align: center;
-  color: #c9c9c2;
+  opacity: .75;
   font-variant-numeric: tabular-nums;
 }
 
@@ -688,7 +721,8 @@ label.btn:has(input:disabled) { opacity: .45; }
   width: 1px;
   height: 16px;
   margin: 0 3px;
-  background: rgba(255, 255, 255, 0.22);
+  background: currentColor;
+  opacity: .25;
 }
 
 /* ---------- 下一步卡（輸出 PDF 後由 series.js 放進來）---------- */
@@ -751,7 +785,7 @@ label.btn:has(input:disabled) { opacity: .45; }
   padding: 10px 18px;
   border-radius: var(--radius);
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-size: 13px;
   pointer-events: none;
 }
@@ -767,8 +801,10 @@ label.btn:has(input:disabled) { opacity: .45; }
   .cw-hero { padding-top: 24px; }
   .cw-hero h1 { font-size: 26px; }
   .cw-toolbar { padding: 12px 16px; }
-  .cw-toolbar-group:last-child { width: 100%; }
-  .cw-toolbar-group:last-child .btn { flex: 1; }
+  /* 直排時主按鈕排第一 */
+  .cw-toolbar-end { order: -1; width: 100%; }
+  .cw-toolbar-end .btn { flex: 1; }
+  .cw-toolbar-end .btn.primary { order: -1; flex-basis: 100%; }
   .workspace {
     flex-direction: column;
     height: auto;
@@ -836,12 +872,14 @@ label.btn:has(input:disabled) { opacity: .45; }
     </header>
 
     <section class="cw-privacy" aria-label="資料處理說明">
-      <p><b>資料只存在這台裝置的瀏覽器，不會上傳。</b>不用登入；換裝置或清除瀏覽器資料就會消失，填好的內容請輸出 PDF 保存。</p>
+      <p><b>資料只存在這台裝置的瀏覽器，不會上傳。</b>不用登入；換裝置或清除瀏覽器資料就會消失，重要內容請匯出備份。PDF 上填的內容不保存，填好請先輸出 PDF。</p>
       <details>
         <summary>資料怎麼處理、要注意什麼</summary>
         <ul>
           <li>常用資料與圖片存在這個瀏覽器（localStorage / IndexedDB），PDF 本身與填寫內容不保存、不上傳。</li>
           <li>PDF、簽名檔、證件影本都在這台裝置上處理，沒有伺服器。關閉或重新整理頁面後，這份 PDF 上的填寫內容就會消失。</li>
+          <li>「匯出備份」會下載一個 JSON 檔，只包含常用資料與圖片，可以用「匯入備份」搬到另一台電腦或瀏覽器。目前開啟的 PDF 與上面填的內容不在備份裡。</li>
+          <li>備份檔沒有加密，可能含身分證字號、銀行帳號與簽名、證件影像，請存放在安全的地方，不要寄給別人。</li>
           <li>輸出的 PDF 若含證件或存摺影本，寄出前請確認收件人。</li>
           <li>使用共用電腦時，用完請按頁尾的「清除此工具的本機紀錄」。</li>
           <li>頁尾的使用次數只會送出「有人開了這一頁」，不包含任何填寫內容。</li>
@@ -857,8 +895,14 @@ label.btn:has(input:disabled) { opacity: .45; }
         </label>
         <button type="button" class="btn quiet danger" id="clearMarksBtn" disabled>清空這份填寫</button>
       </div>
-      <div class="cw-toolbar-group">
+      <div class="cw-toolbar-group cw-toolbar-end">
+        <button type="button" class="btn" id="exportBackupBtn" aria-describedby="backupHint"><span aria-hidden="true">↓</span> 匯出備份</button>
+        <label class="btn file-btn">
+          <span aria-hidden="true">↑</span> 匯入備份
+          <input type="file" id="importBackupInput" class="file-input" accept="application/json,.json" aria-describedby="backupHint">
+        </label>
         <button type="button" class="btn primary" id="exportBtn" disabled>輸出 PDF</button>
+        <span class="sr-only" id="backupHint">備份只包含常用資料與圖片，不含目前的 PDF 與上面填的內容。</span>
       </div>
     </section>
 
@@ -942,7 +986,8 @@ label.btn:has(input:disabled) { opacity: .45; }
       <details><summary>可以修改 PDF 原本的文字嗎？</summary><p>不行。工具是在原表單上疊一層文字與圖片，不會改寫 PDF 原本已印好的文字。原表單的文字、格線與條文都會保留。</p></details>
       <details><summary>輸出後還能再改嗎？</summary><p>輸出的檔案已經把填寫內容固定在頁面上。要修改請重新開啟原始 PDF 再填一次，存起來的常用資料和圖片都還在。</p></details>
       <details><summary>簽名等同電子簽署服務嗎？</summary><p>不是。這裡是將簽名圖片放入 PDF，沒有身分驗證、簽署流程或數位憑證。</p></details>
-      <details><summary>常用資料與圖片存在哪裡？</summary><p>存在這個瀏覽器裡，不會上傳。換瀏覽器、換電腦或清除瀏覽器資料後需要重新輸入；也可以用頁尾的「清除此工具的本機紀錄」自行刪除。</p></details>
+      <details><summary>常用資料與圖片存在哪裡？</summary><p>存在這個瀏覽器裡，不會上傳。清除瀏覽器資料就會消失，換瀏覽器或換電腦也看不到；也可以用頁尾的「清除此工具的本機紀錄」自行刪除。</p></details>
+      <details><summary>怎麼備份，或搬到另一台電腦？</summary><p>按工具列的「匯出備份」，會下載「勞報單填寫-備份-日期.json」，裡面是常用資料與圖片。到另一台電腦或瀏覽器按「匯入備份」選這個檔案即可；名稱相同的欄位與內容相同的圖片會略過，不會覆蓋現有資料。備份不包含目前開啟的 PDF 與上面填的文字和圖片位置。檔案沒有加密，可能含身分證字號、銀行帳號與簽名、證件影像，請妥善保存。</p></details>
       <details><summary>手機會保留填寫內容嗎？</summary><p>手機版不保存任何內容，關閉頁面前請先輸出 PDF；電腦版另有常用資料與圖片保存功能。</p></details>
       <p><a href="https://tools.donglinphoto.com/" target="_blank" rel="noopener">查看 Dong Tools 的照片排版、報價與文件工具<span class="sr-only">（另開新分頁）</span></a></p>
     </section>
@@ -1125,6 +1170,8 @@ const el = {
   toast: $('toast'),
   saveStatus: $('saveStatus'),
   clearLocalBtn: $('clearLocalBtn'),
+  exportBackupBtn: $('exportBackupBtn'),
+  importBackupInput: $('importBackupInput'),
 };
 
 /* ============================================================
@@ -1262,6 +1309,140 @@ async function dbClear() {
     tx.onerror = () => reject(tx.error);
   });
 }
+
+/* ============================================================
+   備份：純函式（tests/backup.test.cjs 會單獨抽出這一段來測，
+   這段不要碰 DOM、state、localStorage）
+   ============================================================ */
+
+const BACKUP_FORMAT = 'dong-tools-fill';
+const BACKUP_VERSION = 1;
+const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
+const BACKUP_LIMITS = { fields: 500, images: 200, label: 200, value: 5000, name: 200, edge: 20000 };
+// 只收瀏覽器 <img> 讀得了的點陣／向量圖，而且一定是 base64 data URL
+const BACKUP_DATA_URL = /^data:image\/(png|jpeg|jpg|gif|webp|bmp|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+function backupFileName(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `勞報單填寫-備份-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+}
+
+function buildBackup(fields, images, now) {
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    exportedAt: now.toISOString(),
+    fields: fields.map((f) => ({ label: String(f.label ?? ''), value: String(f.value ?? '') })),
+    images: images.map((img) => {
+      const out = {
+        name: String(img.name ?? ''),
+        type: (/^data:([^;,]+)/.exec(img.dataUrl || '') || [])[1] || '',
+        dataURL: img.dataUrl,
+      };
+      for (const key of ['w', 'h', 'lastWidth']) {
+        if (Number.isFinite(img[key])) out[key] = img[key];
+      }
+      return out;
+    }),
+  };
+}
+
+/* 驗證匯入的 JSON。回傳 { ok:true, fields, images } 或 { ok:false, error }。
+   只要有一筆不合格就整份拒絕，不做部分匯入。 */
+function validateBackup(data) {
+  const fail = (error) => ({ ok: false, error });
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return fail('不是這個工具的備份檔。');
+  if (data.format !== BACKUP_FORMAT) return fail('不是這個工具的備份檔。');
+  if (data.version !== BACKUP_VERSION) return fail(`備份檔版本不支援（${String(data.version)}），請用同版本的工具匯入。`);
+  if (!Array.isArray(data.fields) || !Array.isArray(data.images)) return fail('備份檔缺少欄位或圖片清單。');
+  if (data.fields.length > BACKUP_LIMITS.fields) return fail(`欄位超過 ${BACKUP_LIMITS.fields} 個。`);
+  if (data.images.length > BACKUP_LIMITS.images) return fail(`圖片超過 ${BACKUP_LIMITS.images} 張。`);
+
+  const fields = [];
+  for (let i = 0; i < data.fields.length; i++) {
+    const f = data.fields[i];
+    if (!f || typeof f !== 'object' || typeof f.label !== 'string' || typeof f.value !== 'string') {
+      return fail(`第 ${i + 1} 個欄位格式不正確。`);
+    }
+    if (f.label.length > BACKUP_LIMITS.label || f.value.length > BACKUP_LIMITS.value) {
+      return fail(`第 ${i + 1} 個欄位內容太長。`);
+    }
+    fields.push({ label: f.label, value: f.value });
+  }
+
+  const optionalSize = (v) => v === undefined || (typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= BACKUP_LIMITS.edge);
+  const images = [];
+  for (let i = 0; i < data.images.length; i++) {
+    const img = data.images[i];
+    if (!img || typeof img !== 'object') return fail(`第 ${i + 1} 張圖片格式不正確。`);
+    if (typeof img.name !== 'string' || img.name.length > BACKUP_LIMITS.name) return fail(`第 ${i + 1} 張圖片的名稱不正確。`);
+    if (typeof img.dataURL !== 'string' || !BACKUP_DATA_URL.test(img.dataURL)) return fail(`第 ${i + 1} 張圖片不是可用的圖片資料。`);
+    if (img.type !== undefined && typeof img.type !== 'string') return fail(`第 ${i + 1} 張圖片的類型不正確。`);
+    if (!optionalSize(img.w) || !optionalSize(img.h) || !optionalSize(img.lastWidth)) return fail(`第 ${i + 1} 張圖片的尺寸不正確。`);
+    const rec = { name: img.name, dataUrl: img.dataURL };
+    if (img.w !== undefined) rec.w = img.w;
+    if (img.h !== undefined) rec.h = img.h;
+    if (img.lastWidth !== undefined) rec.lastWidth = img.lastWidth;
+    images.push(rec);
+  }
+  return { ok: true, fields, images };
+}
+
+/* 算出匯入後的結果，不改動傳進來的陣列。
+   · 欄位：名稱（去頭尾空白）相同就略過；但現有同名欄位是空的，就把內容補進去
+     （否則清除紀錄後只剩預設的空白欄位，匯入會全部被略過）。
+   · 圖片：用內容雜湊比對，現有的或備份裡重複的都略過。 */
+function planBackupImport({ existingFields, existingImageKeys, existingImageIds, incoming, incomingImageKeys, newId }) {
+  const fields = existingFields.map((f) => ({ ...f }));
+  const byLabel = new Map();
+  fields.forEach((f) => { const k = String(f.label ?? '').trim(); if (!byLabel.has(k)) byLabel.set(k, f); });
+
+  let addedFields = 0;
+  let skippedFields = 0;
+  for (const f of incoming.fields) {
+    const key = f.label.trim();
+    if (!key && !f.value.trim()) continue;   // 空白列沒有內容，不算略過
+    const existing = byLabel.get(key);
+    if (!existing) {
+      const copy = { label: f.label, value: f.value };
+      fields.push(copy);
+      byLabel.set(key, copy);
+      addedFields++;
+    } else if (!String(existing.value ?? '').trim() && f.value.trim()) {
+      existing.value = f.value;
+      addedFields++;
+    } else if (f.value.trim()) {
+      skippedFields++;   // 只算真的有內容、因為同名而沒加入的
+    }
+  }
+
+  const seen = new Set(existingImageKeys);
+  const ids = new Set(existingImageIds);
+  const images = [];
+  let skippedImages = 0;
+  incoming.images.forEach((img, i) => {
+    const key = incomingImageKeys[i];
+    if (seen.has(key)) { skippedImages++; return; }
+    seen.add(key);
+    let id = newId();
+    while (ids.has(id)) id = newId();
+    ids.add(id);
+    images.push({ ...img, id });
+  });
+
+  return { fields, addedFields, skippedFields, images, skippedImages };
+}
+
+/* 圖片去重用的內容雜湊：data URL 字串的 UTF-8 位元組做 SHA-256。
+   crypto.subtle 不能用的環境（極少數非安全來源）退回整串比對，結果相同只是比較耗記憶體。 */
+async function imageContentKey(dataUrl) {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return `raw:${dataUrl}`;
+  const digest = await subtle.digest('SHA-256', new TextEncoder().encode(dataUrl));
+  return `sha256:${Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/* ---- 備份純函式結束 ---- */
 
 /* ============================================================
    小工具
@@ -2243,6 +2424,148 @@ el.stage.addEventListener('drop', async (e) => {
   }
 });
 
+/* 匯出／匯入備份：只含常用資料與圖片。目前的 PDF 與上面填的內容不在備份裡。 */
+
+let backupBusy = false;
+let imagesReady = Promise.resolve();
+
+function readStoredFields() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(FIELDS_KEY) || 'null');
+    if (Array.isArray(parsed)) return parsed;
+  } catch (_) { /* 讀不到就用畫面上的 */ }
+  return state.fields;
+}
+
+function backupError(msg) {
+  toast(msg, 5000);
+}
+
+async function exportBackup() {
+  if (backupBusy) return;
+  backupBusy = true;
+  try {
+    stopEditing();
+    await imagesReady;
+    let stored = [];
+    try { stored = await dbAll(); } catch (_) { /* 讀不到就只用畫面上的 */ }
+    // 畫面上看得到的圖片（含沒存進瀏覽器的）優先，再補上只在儲存區裡的
+    const ids = new Set(state.images.map((img) => img.id));
+    const images = [...state.images, ...stored.filter((img) => !ids.has(img.id))];
+    const fields = readStoredFields();
+    const filled = fields.filter((f) => String(f.value ?? '').trim()).length;
+    if (!filled && !images.length) {
+      toast('還沒有可以備份的常用資料或圖片');
+      return;
+    }
+    if (!confirm(`匯出 ${filled} 個有內容的常用欄位、${images.length} 張圖片的備份？\n\n備份檔沒有加密，可能含身分證字號、銀行帳號與簽名、證件影像，請存放在安全的地方，不要傳給別人。目前開啟的 PDF 與上面填的內容不在備份裡。`)) return;
+    const now = new Date();
+    const json = JSON.stringify(buildBackup(fields, images, now), null, 2);
+    downloadBlob(new Blob([json], { type: 'application/json' }), backupFileName(now));
+    setSaveStatus(`已匯出備份：${filled} 個欄位、${images.length} 張圖片`);
+    toast('已匯出備份，請妥善保存這個檔案');
+  } finally {
+    backupBusy = false;
+  }
+}
+
+async function importBackupFile(file) {
+  if (!file || backupBusy) return;
+  backupBusy = true;
+  try {
+    if (file.size > MAX_BACKUP_BYTES) return backupError('備份檔超過 10 MB，沒有匯入任何資料。');
+    let data;
+    try {
+      data = JSON.parse(await file.text());
+    } catch (_) {
+      return backupError('這個檔案不是有效的備份檔，沒有匯入任何資料。');
+    }
+    const checked = validateBackup(data);
+    if (!checked.ok) return backupError(`${checked.error}沒有匯入任何資料。`);
+
+    stopEditing();
+    await imagesReady;
+    const [existingImageKeys, incomingImageKeys] = await Promise.all([
+      Promise.all(state.images.map((img) => imageContentKey(img.dataUrl))),
+      Promise.all(checked.images.map((img) => imageContentKey(img.dataUrl))),
+    ]);
+    const plan = planBackupImport({
+      existingFields: state.fields,
+      existingImageKeys,
+      existingImageIds: state.images.map((img) => img.id),
+      incoming: checked,
+      incomingImageKeys,
+      newId: uid,
+    });
+    const n = plan.addedFields;
+    const m = plan.images.length;
+    if (!n && !m) {
+      setSaveStatus('備份裡的欄位與圖片都已存在，沒有加入新資料');
+      toast('備份裡的欄位與圖片都已存在，沒有加入新資料', 3500);
+      return;
+    }
+    if (!confirm(`加入 ${n} 個欄位、${m} 張圖片？已存在的會略過。`)) return;
+
+    // 先確認每張圖片都讀得開，並補上缺少的尺寸；有一張不行就整份不匯入
+    const records = [];
+    for (const img of plan.images) {
+      let decoded;
+      try { decoded = await loadImage(img.dataUrl); } catch (_) {
+        return backupError(`圖片「${img.name}」讀不開，沒有匯入任何資料。`);
+      }
+      const w = img.w || decoded.naturalWidth;
+      const h = img.h || decoded.naturalHeight;
+      if (!w || !h) return backupError(`圖片「${img.name}」讀不開，沒有匯入任何資料。`);
+      records.push({ id: img.id, name: img.name, dataUrl: img.dataUrl, w, h, lastWidth: img.lastWidth || DEFAULT_IMG_WIDTH });
+    }
+
+    // 寫入；任何一步失敗就撤掉這次加的圖片，原有資料不動
+    const written = [];
+    let nextFields = state.fields;
+    let addedFields = 0;
+    try {
+      for (const rec of records) {
+        if ((await dbPut(rec)) === false) throw new Error('圖片存不進瀏覽器');
+        written.push(rec.id);
+      }
+      // 用當下的欄位重算一次，等待期間打的字才不會被蓋掉
+      const fieldPlan = planBackupImport({
+        existingFields: state.fields, existingImageKeys: [], existingImageIds: [],
+        incoming: { fields: checked.fields, images: [] }, incomingImageKeys: [], newId: uid,
+      });
+      nextFields = fieldPlan.fields;
+      addedFields = fieldPlan.addedFields;
+      if (addedFields) localStorage.setItem(FIELDS_KEY, JSON.stringify(nextFields));
+    } catch (err) {
+      console.error(err);
+      for (const id of written) {
+        try { await dbDelete(id); } catch (_) { /* 盡量撤回 */ }
+      }
+      return backupError('瀏覽器空間不足或無法寫入，沒有匯入任何資料。');
+    }
+
+    state.fields = nextFields;
+    state.images.push(...records);
+    renderFields();
+    renderImages();
+    syncArmedUI();
+    const skipped = plan.skippedFields + plan.skippedImages;
+    const msg = `已匯入 ${addedFields} 個欄位、${records.length} 張圖片${skipped ? `，略過 ${skipped} 項已存在的資料` : ''}`;
+    setSaveStatus(msg);
+    toast(msg, 3500);
+  } finally {
+    backupBusy = false;
+  }
+}
+
+el.exportBackupBtn?.addEventListener('click', exportBackup);
+
+el.importBackupInput?.addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (file) importBackupFile(file);
+});
+
 /* 頁尾：清除此工具的本機紀錄（常用資料、圖片、留在電腦版的選擇） */
 
 el.clearLocalBtn?.addEventListener('click', async () => {
@@ -2302,12 +2625,15 @@ function showVisits() {
   state.fields = loadFields();
   renderFields();
 
-  try {
-    state.images = await dbAll();
-  } catch (_) {
-    state.images = [];
-  }
-  renderImages();
+  imagesReady = (async () => {
+    try {
+      state.images = await dbAll();
+    } catch (_) {
+      state.images = [];
+    }
+    renderImages();
+  })();
+  await imagesReady;
 })();
 </script>
 </body>
