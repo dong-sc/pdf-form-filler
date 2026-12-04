@@ -81,7 +81,7 @@ const dist = path.join(DIR, 'dist');
 fs.mkdirSync(dist, { recursive: true });
 fs.writeFileSync(path.join(dist, 'index.html'), out);
 fs.copyFileSync(path.join(DIR, '_headers'), path.join(dist, '_headers'));
-for (const name of ['robots.txt', 'sitemap.xml']) {
+for (const name of ['robots.txt', 'sitemap.xml', 'llms.txt']) {
   fs.copyFileSync(path.join(DIR, name), path.join(dist, name));
 }
 fs.cpSync(path.join(DIR, 'identity'), path.join(dist, 'identity'), { recursive: true });
