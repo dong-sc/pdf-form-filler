@@ -11,7 +11,7 @@ assert.ok(start > 0 && end > start, 'backup helper section not found in app.js')
 const ctx = vm.createContext({ TextEncoder, Uint8Array, crypto: globalThis.crypto });
 vm.runInContext(
   `${source.slice(start, end)}
-  globalThis.api = { BACKUP_FORMAT, BACKUP_VERSION, MAX_BACKUP_BYTES, backupFileName, buildBackup, validateBackup, planBackupImport, imageContentKey };`,
+  globalThis.api = { BACKUP_FORMAT, BACKUP_VERSION, MAX_BACKUP_BYTES, backupFileName, filledFileName, buildBackup, validateBackup, planBackupImport, imageContentKey };`,
   ctx,
 );
 const api = ctx.api;
@@ -30,7 +30,7 @@ function backup(overrides = {}) {
 }
 
 test('file name uses local date and the Chinese tool name', () => {
-  assert.equal(api.backupFileName(new Date(2026, 0, 5, 23, 59)), '勞報單填寫-備份-2026-01-05.json');
+  assert.equal(api.backupFileName(new Date(2026, 0, 5, 23, 59)), 'PDF填寫_備份_2026-01-05.json');
 });
 
 test('buildBackup maps stored records to the documented format', () => {
@@ -162,4 +162,11 @@ test('export then import into a cleared browser restores everything; second impo
   const second = api.planBackupImport({ existingFields: first.fields, existingImageKeys: keys, existingImageIds: ['n1'], incoming: checked, incomingImageKeys: keys, newId: () => 'n2' });
   assert.equal(second.addedFields, 0);
   assert.equal(second.images.length, 0);
+});
+
+test('filled file keeps the original name and ends with _已填', () => {
+  assert.equal(api.filledFileName('勞務報酬單_某某基金會_年會活動攝影_2026-12-04_待填'), '勞務報酬單_某某基金會_年會活動攝影_2026-12-04_已填.pdf');
+  assert.equal(api.filledFileName('某某公司勞報單'), '某某公司勞報單_已填.pdf');
+  assert.equal(api.filledFileName('勞報單-已填'), '勞報單_已填.pdf');
+  assert.equal(api.filledFileName(''), '文件_已填.pdf');
 });

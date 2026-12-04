@@ -1324,7 +1324,13 @@ const BACKUP_DATA_URL = /^data:image\/(png|jpeg|jpg|gif|webp|bmp|svg\+xml);base6
 
 function backupFileName(date) {
   const pad = (n) => String(n).padStart(2, '0');
-  return `勞報單填寫-備份-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+  return `PDF填寫_備份_${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+}
+
+// 填好的檔案沿用付款單位原本的檔名，結尾換成「_已填」；原檔名已有「待填／已填」就換掉，不重複疊加。
+function filledFileName(name) {
+  const base = String(name || '').trim().replace(/[\s_-]*[（(]?(待填|已填)[）)]?$/, '');
+  return `${base || '文件'}_已填.pdf`;
 }
 
 function buildBackup(fields, images, now) {
@@ -2196,7 +2202,7 @@ async function exportPdf() {
     const bytes = await out.save();
     downloadBlob(
       new Blob([bytes], { type: 'application/pdf' }),
-      `${snapshot.fileName || '勞報單'}-已填.pdf`,
+      filledFileName(snapshot.fileName),
     );
     toast('已輸出，檢查一下有沒有跑位');
     window.DongCasework?.showNext();
