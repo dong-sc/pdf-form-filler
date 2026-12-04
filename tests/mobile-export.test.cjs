@@ -18,5 +18,5 @@ test('export freezes original document and marks across replacement; duplicate c
   state.fileName='replacement'; state.marks[0].text='changed';state.marks=[];state.pages=[];
   resolveLoad({getPages(){return [{getCropBox(){return {x:0,y:0,width:100,height:100};},getRotation(){return {angle:0};},drawImage(){}}];},async embedPng(){return {};},async save(){return new Uint8Array([1]);}});
   await exporting; await duplicate;
-  assert.equal(loads,1);assert.equal(filename,'original-已填.pdf');assert.deepEqual(drawn,['original mark']);assert.equal(ctx.el.exportBtn.disabled,false);
+  assert.equal(loads,1);assert.equal(filename,'original_已填.pdf');assert.deepEqual(drawn,['original mark']);assert.equal(ctx.el.exportBtn.disabled,false);
 });

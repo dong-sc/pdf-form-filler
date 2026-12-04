@@ -835,7 +835,7 @@ window.__PDFJS_WORKER_SRC = '../lib/pdf.worker.js';
 
       return jobs.then(function () { return out.save(); });
     }).then(function (bytes) {
-      deliver(new Blob([bytes], { type: 'application/pdf' }), (snapshot.fileName || '文件') + '-已填.pdf');
+      deliver(new Blob([bytes], { type: 'application/pdf' }), String(snapshot.fileName || '').trim().replace(/[\s_-]*[（(]?(待填|已填)[）)]?$/, '').concat('_已填.pdf').replace(/^_已填/, '文件_已填'));
     }).catch(function (err) {
       console.error(err);
       alert('輸出失敗：' + err.message);
