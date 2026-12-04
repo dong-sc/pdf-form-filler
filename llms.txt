@@ -1,0 +1,19 @@
+# 勞報單與 PDF 填寫工具
+
+> Dong Lin Photo（楊東霖攝影）免費提供的 PDF 填寫工具。在瀏覽器裡執行，不需註冊，PDF 與填寫內容不會上傳。
+
+開啟收到的勞務報酬單或其他 PDF，在指定位置點一下直接打字，放入簽名、證件影本等圖片，再輸出成新的 PDF。工具是在原表單上疊一層文字與圖片，不會改寫 PDF 原本的內容。
+
+- 適合每家付款單位格式都不同的勞報單：常用資料與簽名圖片存在瀏覽器裡，之後每份都能直接放上去。
+- 可以匯出備份檔，搬到另一台電腦或瀏覽器再匯入。
+- 簽名是把圖片放進 PDF，不是電子簽署服務，沒有身分驗證或數位憑證。
+- 手機版可以填寫與輸出 PDF，但不保存任何內容。
+
+網址：https://simple-pdf.donglinphoto.com/
+
+## 相關連結
+
+- [Dong Tools](https://tools.donglinphoto.com/)：Dong Lin Photo 的免費工具總站，包含照片排版、報價、請款與文件工具
+- [Dong Lin Photo](https://donglinphoto.com)：作者，台北的活動攝影師，主要拍活動、舞台與記者會
+- [作品集](https://donglinphoto.com/works)
+- [預約拍攝](https://donglinphoto.com/booking)
