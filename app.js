@@ -1546,3 +1546,18 @@ function showVisits() {
   })();
   await imagesReady;
 })();
+
+/* 「⋯」選單：點外面、選了項目或按 Esc 就收起 */
+{
+  const shut = (e) => {
+    document.querySelectorAll('.cw-menu[open]').forEach((m) => {
+      const out = e.type === 'keydown'
+        ? e.key === 'Escape'
+        : !m.contains(e.target) || e.target.closest?.('.cw-menu-list button');
+      if (out) m.open = false;
+    });
+  };
+  document.addEventListener('click', shut);
+  document.addEventListener('keydown', shut);
+  el.importBackupInput?.addEventListener('change', () => shut({ type: 'click', target: document.body }));
+}

@@ -811,6 +811,41 @@ label.btn:has(input:disabled) { opacity: .45; }
   .casework-next-slot, .skip-link { display: none !important; }
 }
 
+/* ---------- 「⋯」選單 ---------- */
+.cw-menu { position: relative; }
+.cw-menu > summary { min-width: 42px; list-style: none; cursor: pointer; font-size: 18px; }
+.cw-menu > summary::-webkit-details-marker { display: none; }
+.cw-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+.cw-menu-list button,
+.cw-menu-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.cw-menu-list button:hover,
+.cw-menu-list label:hover { background: var(--soft, #f0f0ea); }
+
 </style>
 </head>
 <body>
@@ -865,14 +900,19 @@ label.btn:has(input:disabled) { opacity: .45; }
           開啟 PDF
           <input type="file" id="pdfInput" class="file-input" accept="application/pdf">
         </label>
-        <button type="button" class="btn quiet danger" id="clearMarksBtn" disabled>清空這份填寫</button>
+        <button type="button" class="btn quiet danger" id="clearMarksBtn" disabled title="清空這份 PDF 上的填寫">清空</button>
       </div>
       <div class="cw-toolbar-group cw-toolbar-end">
-        <button type="button" class="btn" id="exportBackupBtn" aria-describedby="backupHint"><span aria-hidden="true">↓</span> 匯出備份</button>
-        <label class="btn file-btn">
-          <span aria-hidden="true">↑</span> 匯入備份
-          <input type="file" id="importBackupInput" class="file-input" accept="application/json,.json" aria-describedby="backupHint">
-        </label>
+        <details class="cw-menu">
+          <summary class="btn quiet" aria-label="更多：備份" title="更多">⋯</summary>
+          <div class="cw-menu-list">
+            <button type="button" id="exportBackupBtn" aria-describedby="backupHint"><span aria-hidden="true">↓</span> 匯出備份</button>
+            <label class="file-btn">
+              <span aria-hidden="true">↑</span> 匯入備份
+              <input type="file" id="importBackupInput" class="file-input" accept="application/json,.json" aria-describedby="backupHint">
+            </label>
+          </div>
+        </details>
         <button type="button" class="btn primary" id="exportBtn" disabled>輸出 PDF</button>
         <span class="sr-only" id="backupHint">備份只包含常用資料與圖片，不含目前的 PDF 與上面填的內容。</span>
       </div>
@@ -2616,6 +2656,21 @@ function showVisits() {
   })();
   await imagesReady;
 })();
+
+/* 「⋯」選單：點外面、選了項目或按 Esc 就收起 */
+{
+  const shut = (e) => {
+    document.querySelectorAll('.cw-menu[open]').forEach((m) => {
+      const out = e.type === 'keydown'
+        ? e.key === 'Escape'
+        : !m.contains(e.target) || e.target.closest?.('.cw-menu-list button');
+      if (out) m.open = false;
+    });
+  };
+  document.addEventListener('click', shut);
+  document.addEventListener('keydown', shut);
+  el.importBackupInput?.addEventListener('change', () => shut({ type: 'click', target: document.body }));
+}
 </script>
 </body>
 </html>

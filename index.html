@@ -98,14 +98,19 @@ try {
           開啟 PDF
           <input type="file" id="pdfInput" class="file-input" accept="application/pdf">
         </label>
-        <button type="button" class="btn quiet danger" id="clearMarksBtn" disabled>清空這份填寫</button>
+        <button type="button" class="btn quiet danger" id="clearMarksBtn" disabled title="清空這份 PDF 上的填寫">清空</button>
       </div>
       <div class="cw-toolbar-group cw-toolbar-end">
-        <button type="button" class="btn" id="exportBackupBtn" aria-describedby="backupHint"><span aria-hidden="true">↓</span> 匯出備份</button>
-        <label class="btn file-btn">
-          <span aria-hidden="true">↑</span> 匯入備份
-          <input type="file" id="importBackupInput" class="file-input" accept="application/json,.json" aria-describedby="backupHint">
-        </label>
+        <details class="cw-menu">
+          <summary class="btn quiet" aria-label="更多：備份" title="更多">⋯</summary>
+          <div class="cw-menu-list">
+            <button type="button" id="exportBackupBtn" aria-describedby="backupHint"><span aria-hidden="true">↓</span> 匯出備份</button>
+            <label class="file-btn">
+              <span aria-hidden="true">↑</span> 匯入備份
+              <input type="file" id="importBackupInput" class="file-input" accept="application/json,.json" aria-describedby="backupHint">
+            </label>
+          </div>
+        </details>
         <button type="button" class="btn primary" id="exportBtn" disabled>輸出 PDF</button>
         <span class="sr-only" id="backupHint">備份只包含常用資料與圖片，不含目前的 PDF 與上面填的內容。</span>
       </div>
