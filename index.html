@@ -76,14 +76,11 @@ try {
     <header class="cw-hero">
       <p class="cw-tool"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3R5bGU9ImNvbG9yOiM2MjZCOTEiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRG9uZyBUb29scyBGaWxsIj48ZyBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yOSA5SDEydjQ2aDM0VjQwTTI0IDQxbDMtMTIgMjAtMjAgOCA4LTIwIDIwLTExIDRaTTQyIDE0bDggOCIvPjwvZz48L3N2Zz4K" alt="" width="28" height="28"><span>Fill</span></p>
       <h1>勞報單與 PDF 填寫</h1>
-      <p class="cw-lead">在收到的勞報單或 PDF 上填字、放簽名與證件影本，輸出成新的 PDF，原表單內容不變。</p>
-      <ol class="cw-flow"><li><b>01</b>開啟 PDF</li><li><b>02</b>點選位置填字、放簽名</li><li><b>03</b>輸出 PDF</li></ol>
     </header>
 
-    <section class="cw-privacy" aria-label="資料處理說明">
-      <p><b>資料只存在這台裝置的瀏覽器，不會上傳。</b>不用登入；換裝置或清除瀏覽器資料就會消失，重要內容請匯出備份。PDF 上填的內容不保存，填好請先輸出 PDF。</p>
-      <details>
-        <summary>資料怎麼處理、要注意什麼</summary>
+    <details class="cw-privacy">
+      <summary>資料只存在這台裝置，不上傳<span class="cw-info" aria-hidden="true">i</span><span class="sr-only">（展開資料處理說明）</span></summary>
+      <p>不用登入；換裝置或清除瀏覽器資料就會消失，重要內容請匯出備份。PDF 上填的內容不保存，填好請先輸出 PDF。</p>
         <ul>
           <li>常用資料與圖片存在這個瀏覽器（localStorage / IndexedDB），PDF 本身與填寫內容不保存、不上傳。</li>
           <li>PDF、簽名檔、證件影本都在這台裝置上處理，沒有伺服器。關閉或重新整理頁面後，這份 PDF 上的填寫內容就會消失。</li>
@@ -93,8 +90,7 @@ try {
           <li>使用共用電腦時，用完請按頁尾的「清除此工具的本機紀錄」。</li>
           <li>頁尾的使用次數只會送出「有人開了這一頁」，不包含任何填寫內容。</li>
         </ul>
-      </details>
-    </section>
+    </details>
 
     <section class="cw-toolbar" aria-label="文件操作">
       <div class="cw-toolbar-group">
@@ -120,7 +116,7 @@ try {
       <aside class="sidebar" aria-label="常用資料、圖片與符號">
 
         <section class="side-section">
-          <p class="lead">在 PDF 上點一下就能打字。打完點空白處結束，空的文字框會自動移除。</p>
+          <p class="lead">點 PDF 任一處就能打字。</p>
         </section>
 
         <section class="side-section" aria-labelledby="fieldsTitle">
@@ -128,7 +124,7 @@ try {
             <h2 id="fieldsTitle">常用資料</h2>
             <button type="button" class="link-btn" id="addFieldBtn">＋ 新增欄位</button>
           </div>
-          <p class="hint">常填的資料存在這裡。按「放上去」再點 PDF 上的位置。用不到可以留空。</p>
+          <p class="hint">按「放上去」，再點 PDF 上的位置。</p>
           <div id="fieldList" class="field-list"></div>
         </section>
 
@@ -140,7 +136,7 @@ try {
               <input type="file" id="imgInput" class="file-input" accept="image/*" multiple>
             </label>
           </div>
-          <p class="hint">簽名檔、身分證正反面。存在這個瀏覽器，不會上傳。</p>
+          <p class="hint">簽名檔、證件影本。</p>
           <div id="imgList" class="img-list"></div>
         </section>
 
@@ -183,7 +179,7 @@ try {
     <div class="casework-next-slot" data-casework-next></div>
 
     <section class="tool-guide-content" aria-labelledby="guideTitle">
-      <h2 id="guideTitle">使用說明</h2>
+      <details class="cw-guide"><summary id="guideTitle">使用說明與常見問題</summary>
       <p>在收到的 PDF 上填入資料、簽名與圖片，輸出成新檔案。適合每家格式都不同的勞務報酬單，常用資料與簽名存一次，之後每份都能直接放上去。</p>
       <h3>三步使用方法</h3>
       <ol>
@@ -200,6 +196,7 @@ try {
       <details><summary>手機會保留填寫內容嗎？</summary><p>手機版不保存任何內容，關閉頁面前請先輸出 PDF；電腦版另有常用資料與圖片保存功能。</p></details>
       <details><summary>這個工具是誰做的？要付費嗎？</summary><p>由 Dong Lin Photo（楊東霖攝影）製作，免費使用，不需註冊。平常主要拍活動、舞台與記者會，每次收到付款單位的 PDF 都要填，就寫成工具分享出來。需要活動攝影時，可以到 <a href="https://donglinphoto.com" target="_blank" rel="noopener noreferrer">donglinphoto.com<span class="sr-only">（另開新分頁）</span></a> 看作品與預約。</p></details>
       <p><a href="https://tools.donglinphoto.com/" target="_blank" rel="noopener">查看 Dong Tools 的照片排版、報價與文件工具<span class="sr-only">（另開新分頁）</span></a></p>
+      </details>
     </section>
 
   </div>
@@ -210,7 +207,7 @@ try {
   <div class="cw-wrap">
     <p>填寫位置與內容請在輸出前自行核對，最終內容以雙方確認為準。本工具不構成法律或稅務意見。</p>
     <div class="cw-footer-actions"><span class="cw-save" id="saveStatus" role="status">常用資料與圖片保存在這個瀏覽器</span><button type="button" class="btn quiet danger small" id="clearLocalBtn">清除此工具的本機紀錄</button></div>
-    <p class="cw-copy">© <span id="year">2026</span> <strong>Dong Lin Photo</strong><span class="dot" aria-hidden="true">·</span>保留所有權利<span class="dot" aria-hidden="true">·</span><a href="https://donglinphoto.com" target="_blank" rel="noopener noreferrer">donglinphoto.com<span class="sr-only">（另開新分頁）</span></a><span class="dot" aria-hidden="true">·</span>單子填完了，也順便看看照片？攝影作品、拍攝委託與更多資訊，歡迎到網站逛逛。</p>
+    <p class="cw-copy">© <span id="year">2026</span> <strong>Dong Lin Photo</strong><span class="dot" aria-hidden="true">·</span>保留所有權利<span class="dot" aria-hidden="true">·</span><a href="https://donglinphoto.com" target="_blank" rel="noopener noreferrer">donglinphoto.com<span class="sr-only">（另開新分頁）</span></a></p>
     <p class="visitor-counter" id="visits" hidden></p>
   </div>
 </footer>

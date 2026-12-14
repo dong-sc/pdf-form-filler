@@ -90,13 +90,11 @@ label.btn:has(.file-input:focus-visible){outline:3px solid var(--focus); outline
 .cw-tool{display:flex; align-items:center; gap:8px; margin:0 0 8px; font-size:13px; font-weight:600; color:var(--tool);}
 .cw-tool img{width:28px; height:28px; flex:none;}
 .cw-hero h1{margin:0; font-size:26px; font-weight:700; letter-spacing:.02em; line-height:1.3;}
-.cw-lead{margin:6px 0 0; max-width:640px; font-size:14px; color:var(--muted);}
-.cw-flow{display:flex; flex-wrap:wrap; gap:4px 16px; margin:12px 0 0; padding:0; list-style:none; font-size:12px; color:var(--muted);}
-.cw-flow b{margin-right:5px; font-size:11px; font-weight:700; color:var(--tool); font-variant-numeric:tabular-nums;}
-.cw-privacy{margin:0 var(--gutter) 14px; padding-left:12px; border-left:2px solid var(--line-strong); font-size:13px; color:var(--muted);}
-.cw-privacy p{margin:0;}
-.cw-privacy b{color:var(--ink); font-weight:600;}
-.cw-privacy details{margin-top:4px;}
+.cw-privacy{margin:0 var(--gutter) 12px; font-size:12px; color:var(--muted);}
+.cw-privacy>summary{display:inline-flex; align-items:center; gap:6px; cursor:pointer; list-style:none;}
+.cw-privacy>summary::-webkit-details-marker{display:none;}
+.cw-info{display:inline-grid; place-items:center; width:15px; height:15px; border:1px solid var(--line-strong); border-radius:50%; font:italic 10px/1 Georgia,serif;}
+.cw-privacy p{margin:6px 0 0;}
 .cw-privacy ul{margin:6px 0 0; padding-left:18px;}
 
 /* ---- 舞台 ---- */
@@ -165,7 +163,8 @@ label.btn:has(.file-input:focus-visible){outline:3px solid var(--focus); outline
 .tool-guide-content h3{margin:18px 0 4px; font-size:15px; font-weight:600;}
 .tool-guide-content p{margin:8px 0;}
 .tool-guide-content ol{margin:8px 0; padding-left:22px;}
-.tool-guide-content details{border-bottom:1px solid var(--line); padding:8px 0;}
+.tool-guide-content .cw-guide>summary{cursor:pointer; color:var(--muted); font-size:13px; font-weight:400;}
+.tool-guide-content details details{border-bottom:1px solid var(--line); padding:8px 0;}
 .tool-guide-content details p{margin:6px 0 2px; color:var(--muted);}
 .tool-guide-content summary{cursor:pointer; font-weight:600;}
 .tool-guide-content a{text-decoration:underline; text-underline-offset:3px;}
@@ -234,20 +233,16 @@ label.btn:has(.file-input:focus-visible){outline:3px solid var(--focus); outline
   <header class="cw-hero">
     <p class="cw-tool"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSIgc3R5bGU9ImNvbG9yOiM2MjZCOTEiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iRG9uZyBUb29scyBGaWxsIj48ZyBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yOSA5SDEydjQ2aDM0VjQwTTI0IDQxbDMtMTIgMjAtMjAgOCA4LTIwIDIwLTExIDRaTTQyIDE0bDggOCIvPjwvZz48L3N2Zz4K" alt="" width="28" height="28"><span>Fill</span></p>
     <h1>勞報單與 PDF 填寫</h1>
-    <p class="cw-lead">在收到的勞報單或 PDF 上填字、放簽名與證件影本，輸出成新的 PDF，原表單內容不變。</p>
-    <ol class="cw-flow"><li><b>01</b>開啟 PDF</li><li><b>02</b>點選位置填字、放簽名</li><li><b>03</b>輸出 PDF</li></ol>
   </header>
-  <section class="cw-privacy" aria-label="資料處理說明">
-    <p><b>資料只存在這台裝置的瀏覽器，不會上傳。</b>不用登入；手機版不另外保存，關閉頁面就會消失，填好請先輸出 PDF。</p>
-    <details>
-      <summary>資料怎麼處理、要注意什麼</summary>
+  <details class="cw-privacy">
+    <summary>資料只存在這台裝置，不上傳<span class="cw-info" aria-hidden="true">i</span><span class="sr-only">（展開資料處理說明）</span></summary>
+    <p>不用登入；手機版不另外保存，關閉頁面就會消失，填好請先輸出 PDF。</p>
       <ul>
         <li>PDF 與照片只在這支手機的瀏覽器裡處理，沒有伺服器；手機版不使用 localStorage 或 IndexedDB 保存任何內容。</li>
         <li>輸出的 PDF 若含證件或存摺影本，傳送前請確認收件人。</li>
         <li>頁尾的使用次數只會送出「有人開了這一頁」，不包含任何填寫內容。</li>
       </ul>
-    </details>
-  </section>
+  </details>
   <div class="hintbar" id="hintbar" hidden>
     在要填的地方<strong>點一下就能打字</strong>。放大用雙指撐開，位置不對就直接拖。
   </div>
@@ -258,7 +253,7 @@ label.btn:has(.file-input:focus-visible){outline:3px solid var(--focus); outline
   <div class="pages" id="pages"></div>
 
   <section class="tool-guide-content" aria-labelledby="guideTitle">
-    <h2 id="guideTitle">使用說明</h2>
+    <details class="cw-guide"><summary id="guideTitle">使用說明與常見問題</summary>
     <p>在收到的 PDF 上填入資料、簽名與照片，輸出成新檔案。適合每家格式都不同的勞務報酬單。</p>
     <h3>三步使用方法</h3>
     <ol>
@@ -272,6 +267,7 @@ label.btn:has(.file-input:focus-visible){outline:3px solid var(--focus); outline
     <details><summary>手機會保留填寫內容嗎？</summary><p>不會。手機版內容只留在目前頁面，關閉前請先輸出 PDF；電腦版另有常用資料與圖片保存功能。</p></details>
     <details><summary>這個工具是誰做的？要付費嗎？</summary><p>由 Dong Lin Photo（楊東霖攝影）製作，免費使用，不需註冊。平常主要拍活動、舞台與記者會，每次收到付款單位的 PDF 都要填，就寫成工具分享出來。需要活動攝影時，可以到 <a href="https://donglinphoto.com" target="_blank" rel="noopener noreferrer">donglinphoto.com<span class="sr-only">（另開新分頁）</span></a> 看作品與預約。</p></details>
     <p><a href="https://tools.donglinphoto.com/" target="_blank" rel="noopener">查看 Dong Tools 的照片排版、報價與文件工具<span class="sr-only">（另開新分頁）</span></a></p>
+    </details>
   </section>
 
 <div data-dlp-promo style="box-sizing:border-box;max-width:1000px;margin:0 auto;padding:0 20px"></div>
