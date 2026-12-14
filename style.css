@@ -233,44 +233,18 @@ a { color: inherit; }
   line-height: 1.3;
 }
 
-.cw-lead {
-  margin: 8px 0 0;
-  max-width: 640px;
-  font-size: 14px;
-  color: var(--muted);
-}
-
-.cw-flow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 22px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 12px;
-  color: var(--muted);
-}
-.cw-flow b {
-  margin-right: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--tool);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ---------- 隱私提醒（§4）---------- */
 
 .cw-privacy {
-  margin: 0 0 20px;
-  padding-left: 12px;
-  border-left: 2px solid var(--line-strong);
-  font-size: 13px;
+  margin: -4px 0 16px;
+  font-size: 12px;
   color: var(--muted);
 }
-.cw-privacy p { margin: 0; }
-.cw-privacy b { color: var(--ink); font-weight: 600; }
-.cw-privacy details { margin-top: 4px; }
-.cw-privacy summary { cursor: pointer; width: fit-content; }
+.cw-privacy > summary { display: inline-flex; align-items: center; gap: 6px; width: fit-content; cursor: pointer; list-style: none; }
+.cw-privacy > summary::-webkit-details-marker { display: none; }
+.cw-privacy > summary:hover, .cw-privacy[open] > summary { color: var(--ink); }
+.cw-info { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1px solid var(--line-strong); border-radius: 50%; font: italic 10px/1 Georgia, serif; }
+.cw-privacy p { margin: 6px 0 0; }
 .cw-privacy ul { margin: 6px 0 0; padding-left: 18px; }
 .cw-privacy li { margin: 2px 0; }
 
@@ -717,11 +691,13 @@ label.btn:has(input:disabled) { opacity: .45; }
 .tool-guide-content h3 { font-size: 15px; margin: 22px 0 6px; }
 .tool-guide-content p { margin: 8px 0; }
 .tool-guide-content ol { margin: 8px 0; padding-left: 22px; }
-.tool-guide-content details {
+.tool-guide-content .cw-guide > summary { width: fit-content; color: var(--muted); font-size: 13px; font-weight: 400; }
+.tool-guide-content .cw-guide > summary:hover, .tool-guide-content .cw-guide[open] > summary { color: var(--ink); }
+.tool-guide-content details details {
   border-bottom: 1px solid var(--line);
   padding: 8px 0;
 }
-.tool-guide-content details p { margin: 6px 0 2px; color: var(--muted); }
+.tool-guide-content details details p { margin: 6px 0 2px; color: var(--muted); }
 .tool-guide-content summary { cursor: pointer; font-weight: 600; }
 .tool-guide-content a { text-decoration: underline; text-underline-offset: 3px; }
 
