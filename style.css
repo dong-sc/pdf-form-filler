@@ -786,3 +786,38 @@ label.btn:has(input:disabled) { opacity: .45; }
   .tool-guide-content, .cw-footer, .floating-bar, .toast,
   .casework-next-slot, .skip-link { display: none !important; }
 }
+
+/* ---------- 「⋯」選單 ---------- */
+.cw-menu { position: relative; }
+.cw-menu > summary { min-width: 42px; list-style: none; cursor: pointer; font-size: 18px; }
+.cw-menu > summary::-webkit-details-marker { display: none; }
+.cw-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 170px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+.cw-menu-list button,
+.cw-menu-list label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.cw-menu-list button:hover,
+.cw-menu-list label:hover { background: var(--soft, #f0f0ea); }
